@@ -169,8 +169,10 @@ namespace Capture3
 	}
 
 
-	// Tone curve from (corrected Y, reference Y) points: fitted with Curve, sampled uniformly over [0, 1],
-	// sample 0 forced to 0 and the samples made non-decreasing.
+	// Tone curve from (corrected Y, reference Y) points, sampled uniformly over [0, 1]. The fitted curve is
+	// only used between the darkest and brightest corrected Y: below it the line from the origin to the
+	// curve at the darkest point, above it the ratio curve / Y of the brightest point is held (as in
+	// ColorCorrection::lookupToneCurve for Y >= 1). Sample 0 is 0 and the samples are made non-decreasing.
 	static void fitColorCorrectionToneCurve(
 		const std::vector<double> &correctedY,
 		const std::vector<double> &referenceY,
@@ -183,11 +185,25 @@ namespace Capture3
 		}
 		curve.finalize();
 
+		const auto range = std::minmax_element(correctedY.begin(), correctedY.end());
+		const double minY = *range.first;
+		const double maxY = *range.second;
+		const double slopeDark = curve.getY(minY) / minY;
+		const double slopeBright = curve.getY(maxY) / maxY;
+
 		const unsigned int size = COLOR_CORRECTION_TONE_CURVE_SIZE;
 		toneCurve.resize(size);
 		toneCurve[0] = 0;
 		for (unsigned int i = 1; i < size; i++) {
-			const double value = curve.getY((double) i / (double) (size - 1));
+			const double Y = (double) i / (double) (size - 1);
+			double value;
+			if (Y < minY) {
+				value = Y * slopeDark;
+			} else if (Y > maxY) {
+				value = Y * slopeBright;
+			} else {
+				value = curve.getY(Y);
+			}
 			toneCurve[i] = std::max(value, toneCurve[i - 1]);
 		}
 	}

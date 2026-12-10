@@ -17,6 +17,8 @@ namespace Capture3
 
 			void toneCurveIsMonotoneAndStartsAtZero();
 
+			void toneCurveIsLinearBelowDarkestNeutral();
+
 			void matrixOffForcesToneCurveOff();
 
 			void matrixOffIsStageOneAsSRGB();

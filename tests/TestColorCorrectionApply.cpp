@@ -1,5 +1,6 @@
 #include "TestColorCorrectionApply.h"
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 
@@ -40,6 +41,10 @@ namespace Capture3
 		double sum = 0;
 		for (const ColorChartPatch *patch : neutrals) {
 			const size_t index = std::find(detectedFit.begin(), detectedFit.end(), patch) - detectedFit.begin();
+			if (index >= detectedFit.size()) {
+				qWarning("%s is not a fit patch", qPrintable(patch->getLabel()));
+				return -1;
+			}
 			double xyz[3];
 			double lab[3];
 			correction.apply(patch->getRGB(), xyz, true, useToneCurve);
@@ -77,6 +82,48 @@ namespace Capture3
 		QCOMPARE(curve[0], 0.0);
 		for (size_t i = 1; i < curve.size(); i++) {
 			QVERIFY(curve[i] >= curve[i - 1]);
+		}
+	}
+
+
+	void TestColorCorrectionApply::toneCurveIsLinearBelowDarkestNeutral()
+	{
+		// An additive offset on the neutrals (flare): extrapolated to 0 the fitted curve goes negative
+		ColorChart reference, detected;
+		makeSyntheticChart(reference, detected, TEST_MATRIX, TEST_GAINS, TEST_EXPOSURE);
+		for (ColorChartPatch *patch : detected.getPatchesFitNeutral()) {
+			const double *rgb = patch->getRGB();
+			patch->setRGB(rgb[0] + 0.01, rgb[1] + 0.01, rgb[2] + 0.01);
+		}
+		const ColorCorrectionResult result = solveColorCorrection(reference, detected);
+		QVERIFY2(result.accepted, qPrintable(result.message));
+		const ColorCorrection &correction = result.correction;
+		const std::vector<double> &curve = correction.toneCurve;
+		const size_t last = curve.size() - 1;
+
+		// Only sample 0 is zero
+		QCOMPARE(curve[0], 0.0);
+		for (size_t i = 1; i < curve.size(); i++) {
+			QVERIFY2(curve[i] > 0, qPrintable(QString("sample %1 is %2").arg(i).arg(curve[i])));
+		}
+
+		// Darkest neutral after the matrix (every neutral of the synthetic chart is usable)
+		double minY = 1;
+		for (const ColorChartPatch *patch : detected.getPatchesFitNeutral()) {
+			double xyz[3];
+			correction.apply(patch->getRGB(), xyz, true, false);
+			minY = std::min(minY, xyz[1]);
+		}
+
+		// The samples below it lie on one line through the origin
+		QVERIFY2(minY * (double) last >= 2, qPrintable(QString("darkest neutral Y %1").arg(minY)));
+		const double slope = curve[1] * (double) last;
+		for (size_t i = 1; (double) i / (double) last < minY; i++) {
+			const double expected = slope * (double) i / (double) last;
+			QVERIFY2(
+				std::abs(curve[i] - expected) < 1e-12,
+				qPrintable(QString("sample %1 is %2, expected %3").arg(i).arg(curve[i]).arg(expected))
+			);
 		}
 	}
 

@@ -31,6 +31,12 @@ namespace Capture3
 			}
 			return true;
 		}
+
+		// Chroma in real units of a Lab value normalised to 0-1
+		double chromaOf(const double *lab)
+		{
+			return std::hypot((lab[1] - 0.5) * 256.0, (lab[2] - 0.5) * 256.0);
+		}
 	}
 
 
@@ -74,11 +80,8 @@ namespace Capture3
 		QVERIFY(count > 0);
 		const double meanWithoutToneCurve = sum / (double) count;
 
-		// Leading tone curve samples that are exactly 0 (crushed to black)
-		unsigned int zeros = 0;
-		while (zeros < correction.toneCurve.size() && correction.toneCurve[zeros] == 0.0) {
-			zeros++;
-		}
+		// Tone curve samples that are exactly 0 (crushed to black)
+		const unsigned int zeros = (unsigned int) std::count(correction.toneCurve.begin(), correction.toneCurve.end(), 0.0);
 
 		// Darkest usable neutral fit patch (by reference Y): its Y after the matrix, and after the tone curve
 		const ColorChartPatch *darkest = nullptr;
@@ -100,11 +103,46 @@ namespace Capture3
 		correction.apply(darkest->getRGB(), darkestToneCurve, true, true);
 
 		qInfo() << "without tone curve: after" << meanWithoutToneCurve << max
-		        << "leading zero tone curve samples" << zeros << "of" << correction.toneCurve.size()
+		        << "zero tone curve samples" << zeros << "of" << correction.toneCurve.size()
+		        << "tone curve at 1" << correction.toneCurve.back()
 		        << "darkest neutral" << darkest->getLabel()
 		        << "corrected Y" << darkestMatrix[1] << "after tone curve" << darkestToneCurve[1]
 		        << "reference Y" << darkestReference->getXYZ()[1];
-		QVERIFY(zeros < 8);
+		QCOMPARE(correction.toneCurve[0], 0.0);
+		QCOMPARE(zeros, 1u);
+
+		// A dark, saturated colour (the usable colour fit patch with the highest reference chroma, scaled
+		// to corrected Y 0.008, below the darkest neutral) keeps non-zero XYZ and chroma with both stages on
+		const ColorChartPatch *saturated = nullptr;
+		double saturatedChroma = 0;
+		for (const ColorChartPatch *patch : detected->getPatchesColor()) {
+			const size_t index = std::find(detectedFit.begin(), detectedFit.end(), patch) - detectedFit.begin();
+			if (index >= detectedFit.size() || !isUsable(patch)) {
+				continue;
+			}
+			const double chroma = chromaOf(referenceFit[index]->getLAB());
+			if (chroma > saturatedChroma) {
+				saturated = patch;
+				saturatedChroma = chroma;
+			}
+		}
+		QVERIFY(saturated != nullptr);
+		double saturatedXYZ[3];
+		correction.apply(saturated->getRGB(), saturatedXYZ, true, false);
+		const double scale = 0.008 / saturatedXYZ[1];
+		const double darkRGB[3] = {
+			saturated->getRGB()[0] * scale,
+			saturated->getRGB()[1] * scale,
+			saturated->getRGB()[2] * scale
+		};
+		double darkXYZ[3];
+		double darkLab[3];
+		correction.apply(darkRGB, darkXYZ, true, true);
+		XYZtoLAB(darkXYZ, darkLab, 1);
+		const double darkChroma = chromaOf(darkLab);
+		qInfo() << "dark" << saturated->getLabel() << "XYZ" << darkXYZ[0] << darkXYZ[1] << darkXYZ[2] << "chroma" << darkChroma;
+		QVERIFY(darkXYZ[0] > 0 && darkXYZ[1] > 0 && darkXYZ[2] > 0);
+		QVERIFY(darkChroma > 1.0);
 
 		result.correction.apply(cameraRGB, *image, true, true);
 
