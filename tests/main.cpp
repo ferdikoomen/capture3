@@ -2,6 +2,7 @@
 #include <QtTest>
 
 #include "TestColorChart.h"
+#include "TestColorCorrectionSolver.h"
 #include "TestRawAndDetection.h"
 
 
@@ -16,6 +17,10 @@ int main(int argc, char *argv[])
 	}
 	{
 		Capture3::TestRawAndDetection test;
+		status |= QTest::qExec(&test, argc, argv);
+	}
+	{
+		Capture3::TestColorCorrectionSolver test;
 		status |= QTest::qExec(&test, argc, argv);
 	}
 	return status;
