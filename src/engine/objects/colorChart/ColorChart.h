@@ -41,6 +41,14 @@ namespace Capture3
 
 			const std::vector<ColorChartPatch *> &getPatchesGain() const;
 
+			const std::vector<ColorChartPatch *> &getPatchesFit() const;
+
+			const std::vector<ColorChartPatch *> &getPatchesFitNeutral() const;
+
+			const std::vector<ColorChartPatch *> &getPatchesRamp() const;
+
+			const std::vector<ColorChartPatch *> &getPatchesBorder() const;
+
 			const unsigned int getCols() const;
 
 			const unsigned int getRows() const;
@@ -207,6 +215,10 @@ namespace Capture3
 			std::vector<ColorChartPatch *> patchesColor;
 			std::vector<ColorChartPatch *> patchesNeutral;
 			std::vector<ColorChartPatch *> patchesGain;
+			std::vector<ColorChartPatch *> patchesFit;
+			std::vector<ColorChartPatch *> patchesFitNeutral;
+			std::vector<ColorChartPatch *> patchesRamp;
+			std::vector<ColorChartPatch *> patchesBorder;
 	};
 }
 

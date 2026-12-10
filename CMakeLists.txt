@@ -45,7 +45,7 @@ set(CMAKE_AUTORCC ON)
 # Note: The Qt Rendering Hardware Interface (used for the 3D graphs) is part of the private
 # Gui module, its API can change between Qt versions, so rebuild the project after a Qt update.
 set(QT_NO_PRIVATE_MODULE_WARNING ON)
-find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui GuiPrivate Widgets Sql ShaderTools)
+find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui GuiPrivate Widgets Sql Test ShaderTools)
 qt_standard_project_setup()
 
 
@@ -71,6 +71,8 @@ set(CMAKE_INSTALL_PREFIX "${CMAKE_BINARY_DIR}/install" CACHE PATH "Install prefi
 #
 file(GLOB_RECURSE SOURCE_FILES CONFIGURE_DEPENDS "src/*.cpp")
 file(GLOB_RECURSE HEADER_FILES CONFIGURE_DEPENDS "src/*.h")
+list(REMOVE_ITEM SOURCE_FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+file(GLOB_RECURSE TEST_FILES CONFIGURE_DEPENDS "tests/*.cpp" "tests/*.h")
 set(RESOURCE_FILES "resources/resources.qrc")
 set(MACOSX_APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/resources/icon/icon.icns")
 set(TEST_FILE "${CMAKE_CURRENT_SOURCE_DIR}/resources/test/DSC_0001.NEF")
@@ -78,15 +80,36 @@ set_source_files_properties(${MACOSX_APP_ICON} ${TEST_FILE} PROPERTIES MACOSX_PA
 
 
 #
+# CORE LIBRARY
+# Everything except main.cpp, shared by the application and the tests.
+#
+add_library(capture3core STATIC
+        ${SOURCE_FILES}
+        ${HEADER_FILES}
+        )
+target_link_libraries(capture3core PUBLIC
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Widgets
+        Qt6::GuiPrivate
+        Qt6::Sql
+        ${OpenCV_LIBS}
+        OpenMP::OpenMP_CXX
+        PkgConfig::LIBRAW
+        PkgConfig::GPHOTO2
+        )
+
+
+#
 # EXECUTABLE
 #
 qt_add_executable(${PROJECT_NAME} MACOSX_BUNDLE
-        ${SOURCE_FILES}
-        ${HEADER_FILES}
+        src/main.cpp
         ${RESOURCE_FILES}
         ${MACOSX_APP_ICON}
         ${TEST_FILE}
         )
+target_link_libraries(${PROJECT_NAME} PRIVATE capture3core)
 target_link_options(${PROJECT_NAME} PRIVATE -Wl,-no_warn_duplicate_libraries)
 
 
@@ -107,19 +130,14 @@ qt_add_shaders(${PROJECT_NAME} "shaders"
 
 
 #
-# LIBRARIES
+# TESTS
 #
-target_link_libraries(${PROJECT_NAME} PRIVATE
-        Qt6::Core
-        Qt6::Gui
-        Qt6::Widgets
-        Qt6::GuiPrivate
-        Qt6::Sql
-        ${OpenCV_LIBS}
-        OpenMP::OpenMP_CXX
-        PkgConfig::LIBRAW
-        PkgConfig::GPHOTO2
-        )
+enable_testing()
+qt_add_executable(Capture3Tests ${TEST_FILES})
+target_link_libraries(Capture3Tests PRIVATE capture3core Qt6::Test)
+target_link_options(Capture3Tests PRIVATE -Wl,-no_warn_duplicate_libraries)
+target_compile_definitions(Capture3Tests PRIVATE CAPTURE3_TEST_NEF="${TEST_FILE}")
+add_test(NAME Capture3Tests COMMAND Capture3Tests)
 
 
 #
