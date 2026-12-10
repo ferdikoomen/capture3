@@ -32,6 +32,16 @@ namespace Capture3
 			// Writes image XYZ, then image.convertXYZ(), then image.gammaCorrection().
 			void apply(const cv::Mat &cameraRGB, Image &image, const bool useMatrix, const bool useToneCurve) const;
 
+			// AppDataLocation + "/color-correction.json"
+			static QString defaultFilePath();
+
+			// Writes the correction as JSON (full double precision), creating the folder. False on I/O failure.
+			bool save(const QString &filePath) const;
+
+			// Reads a correction. False when the file is missing (error stays empty) or invalid (error says why).
+			// `this` is only changed on success.
+			bool load(const QString &filePath, QString &error);
+
 			// New chart whose patches hold the corrected values of `detected` (set with setXYZ). Caller owns it.
 			ColorChart *createChart(const ColorChart &detected, const bool useMatrix, const bool useToneCurve) const;
 
