@@ -193,6 +193,89 @@ namespace Capture3
 	}
 
 
+	// Linear matrix: least squares of stage1 · M^T = XYZ over the samples not equal to `skip`
+	static void solveColorCorrectionLinearMatrix(
+		const std::vector<double> &stage1,
+		const std::vector<double> &referenceXYZ,
+		double *matrix,
+		const int skip = -1
+	)
+	{
+		const int count = (int) (stage1.size() / 3);
+		const int rows = skip >= 0 ? count - 1 : count;
+		cv::Mat A(rows, 3, CV_64F);
+		cv::Mat B(rows, 3, CV_64F);
+		int row = 0;
+		for (int i = 0; i < count; i++) {
+			if (i == skip) {
+				continue;
+			}
+			for (int c = 0; c < 3; c++) {
+				A.at<double>(row, c) = stage1[i * 3 + c];
+				B.at<double>(row, c) = referenceXYZ[i * 3 + c];
+			}
+			row++;
+		}
+		cv::Mat X;
+		cv::solve(A, B, X, cv::DECOMP_SVD);
+		for (int r = 0; r < 3; r++) {
+			for (int col = 0; col < 3; col++) {
+				matrix[r * 3 + col] = X.at<double>(col, r);
+			}
+		}
+	}
+
+
+	static double calculateColorCorrectionMedian(std::vector<double> values)
+	{
+		if (values.empty()) {
+			return 0;
+		}
+		std::sort(values.begin(), values.end());
+		const size_t middle = values.size() / 2;
+		return values.size() % 2 == 1 ? values[middle] : (values[middle - 1] + values[middle]) / 2.0;
+	}
+
+
+	// (max - min) / mean of the stage-1 green of the unclipped border patches whose reference L (real
+	// units) lies inside [minL, maxL]. Zero with fewer than two such patches.
+	static double calculateColorCorrectionLightingSpread(
+		const ColorChart &reference,
+		const ColorChart &detected,
+		const ColorCorrection &correction,
+		const double minL,
+		const double maxL
+	)
+	{
+		const std::vector<ColorChartPatch *> &referenceBorder = reference.getPatchesBorder();
+		const std::vector<ColorChartPatch *> &detectedBorder = detected.getPatchesBorder();
+		std::vector<double> values;
+		for (size_t i = 0; i < detectedBorder.size(); i++) {
+			const double L = referenceBorder[i]->getLAB()[0] * 100.0;
+			const double *rgb = detectedBorder[i]->getRGB();
+			bool inside = true;
+			for (unsigned int c = 0; c < 3; c++) {
+				if (rgb[c] <= COLOR_CORRECTION_CLIP_MIN || rgb[c] >= COLOR_CORRECTION_CLIP_MAX) {
+					inside = false;
+				}
+			}
+			if (inside && L >= minL && L <= maxL) {
+				values.push_back(rgb[1] * correction.exposure * correction.gains[1]);
+			}
+		}
+		if (values.size() < 2) {
+			return 0;
+		}
+		const auto range = std::minmax_element(values.begin(), values.end());
+		double sum = 0;
+		for (const double value : values) {
+			sum += value;
+		}
+		const double mean = sum / (double) values.size();
+		return mean > 0 ? (*range.second - *range.first) / mean : 0;
+	}
+
+
 	// refine == false keeps the linear least squares matrix (to compare against the refined one)
 	static ColorCorrectionResult solveColorCorrection(
 		const ColorChart &reference,
@@ -308,16 +391,7 @@ namespace Capture3
 			}
 		}
 
-		// Linear matrix: least squares of stage1 · M^T = XYZ
-		const cv::Mat A((int) usableCount, 3, CV_64F, stage1.data());
-		const cv::Mat B((int) usableCount, 3, CV_64F, referenceXYZ.data());
-		cv::Mat X;
-		cv::solve(A, B, X, cv::DECOMP_SVD);
-		for (int row = 0; row < 3; row++) {
-			for (int col = 0; col < 3; col++) {
-				correction.matrix[row * 3 + col] = X.at<double>(col, row);
-			}
-		}
+		solveColorCorrectionLinearMatrix(stage1, referenceXYZ, correction.matrix);
 
 		const double linearMean = calculateColorCorrectionMeanDeltaE(correction.matrix, stage1, referenceLab);
 		if (!(linearMean <= COLOR_CORRECTION_MAX_DELTA_E)) {
@@ -349,6 +423,54 @@ namespace Capture3
 			neutralY.push_back(referenceFit[index]->getXYZ()[1]);
 		}
 		fitColorCorrectionToneCurve(correctedY, neutralY, correction.toneCurve);
+
+		// Quality report
+		ColorCorrectionReport &report = correction.report;
+		std::vector<double> beforeDeltaE;
+		std::vector<double> afterDeltaE;
+		for (unsigned int i = 0; i < fitCount; i++) {
+			if (!usable[i]) {
+				continue;
+			}
+			double xyz[3];
+			double lab[3];
+			correction.apply(detectedFit[i]->getRGB(), xyz, false, false);
+			XYZtoLAB(xyz, lab, 1);
+			beforeDeltaE.push_back(calculateDeltaCIE2000(lab, referenceFit[i]->getLAB()));
+			correction.apply(detectedFit[i]->getRGB(), xyz, true, true);
+			XYZtoLAB(xyz, lab, 1);
+			afterDeltaE.push_back(calculateDeltaCIE2000(lab, referenceFit[i]->getLAB()));
+		}
+		const auto summarize = [](const std::vector<double> &values, double &mean, double &median, double &max) {
+			double sum = 0;
+			for (const double value : values) {
+				sum += value;
+			}
+			mean = sum / (double) values.size();
+			median = calculateColorCorrectionMedian(values);
+			max = *std::max_element(values.begin(), values.end());
+		};
+		summarize(beforeDeltaE, report.beforeMean, report.beforeMedian, report.beforeMax);
+		summarize(afterDeltaE, report.afterMean, report.afterMedian, report.afterMax);
+
+		// Leave one out: the linear matrix without a patch, scored on that patch
+		double leaveOneOutSum = 0;
+		double leaveOneOutMax = 0;
+		for (unsigned int i = 0; i < usableCount; i++) {
+			double matrix[9];
+			solveColorCorrectionLinearMatrix(stage1, referenceXYZ, matrix, (int) i);
+			const std::vector<double> sample(stage1.begin() + i * 3, stage1.begin() + i * 3 + 3);
+			const std::vector<double> sampleLab(referenceLab.begin() + i * 3, referenceLab.begin() + i * 3 + 3);
+			const double deltaE = calculateColorCorrectionMeanDeltaE(matrix, sample, sampleLab);
+			leaveOneOutSum += deltaE;
+			leaveOneOutMax = std::max(leaveOneOutMax, deltaE);
+		}
+		report.leaveOneOutMean = leaveOneOutSum / (double) usableCount;
+		report.leaveOneOutMax = leaveOneOutMax;
+
+		// Lighting spread over the border patches (reference L in real units)
+		report.lightingSpreadWhite = calculateColorCorrectionLightingSpread(reference, detected, correction, 90.0, 100.0);
+		report.lightingSpreadGrey = calculateColorCorrectionLightingSpread(reference, detected, correction, 40.0, 60.0);
 
 		result.accepted = true;
 		return result;

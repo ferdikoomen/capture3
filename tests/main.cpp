@@ -3,6 +3,7 @@
 
 #include "TestColorChart.h"
 #include "TestColorCorrectionApply.h"
+#include "TestColorCorrectionReport.h"
 #include "TestColorCorrectionSolver.h"
 #include "TestRawAndDetection.h"
 
@@ -26,6 +27,10 @@ int main(int argc, char *argv[])
 	}
 	{
 		Capture3::TestColorCorrectionApply test;
+		status |= QTest::qExec(&test, argc, argv);
+	}
+	{
+		Capture3::TestColorCorrectionReport test;
 		status |= QTest::qExec(&test, argc, argv);
 	}
 	return status;
