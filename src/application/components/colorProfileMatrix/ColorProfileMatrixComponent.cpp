@@ -1,5 +1,8 @@
 #include "ColorProfileMatrixComponent.h"
 
+#include <algorithm>
+#include <cmath>
+
 
 namespace Capture3
 {
@@ -234,6 +237,33 @@ namespace Capture3
 		// Save reference
 		this->colorChartReference = colorChartReference;
 		this->colorChartDetected = colorChartDetected;
+		draw();
+	}
+
+
+	void ColorProfileMatrixComponent::setMatrix(const double *matrix3x3)
+	{
+		QSlider *sliders[12] = {
+			&sliderM11, &sliderM12, &sliderM13, &sliderM14,
+			&sliderM21, &sliderM22, &sliderM23, &sliderM24,
+			&sliderM31, &sliderM32, &sliderM33, &sliderM34
+		};
+		QSpinBox *fields[12] = {
+			&fieldM11, &fieldM12, &fieldM13, &fieldM14,
+			&fieldM21, &fieldM22, &fieldM23, &fieldM24,
+			&fieldM31, &fieldM32, &fieldM33, &fieldM34
+		};
+
+		// Set all values without triggering the change handlers, then redraw once
+		for (unsigned int index = 0; index < 12; index++) {
+			const bool offset = index % 4 == 3;
+			const double scaled = offset ? 0.0 : std::round(matrix3x3[(index / 4) * 3 + (index % 4)] * 100.0);
+			const int value = (int) std::max(-500.0, std::min(500.0, scaled));
+			const QSignalBlocker blockSlider(sliders[index]);
+			const QSignalBlocker blockField(fields[index]);
+			sliders[index]->setValue(value);
+			fields[index]->setValue(value);
+		}
 		draw();
 	}
 

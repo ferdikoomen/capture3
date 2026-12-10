@@ -4,6 +4,7 @@
 
 #include "../../components/panel/PanelComponent.h"
 #include "../../components/panelTabs/PanelTabsComponent.h"
+#include "../../components/colorCorrection/ColorCorrectionComponent.h"
 #include "../../components/colorProfileGraph/ColorProfileGraphComponent.h"
 #include "../../components/colorProfileMatrix/ColorProfileMatrixComponent.h"
 
@@ -19,12 +20,15 @@ namespace Capture3
 
 			virtual ~ProfileResultPanel();
 
+			ColorCorrectionComponent &getColorCorrection();
+
 			ColorProfileGraphComponent &getColorProfileGraph();
 
 			ColorProfileMatrixComponent &getColorProfileMatrix();
 
 		private:
 			PanelTabsComponent tabs;
+			ColorCorrectionComponent colorCorrection;
 			ColorProfileGraphComponent colorProfileGraph;
 			ColorProfileMatrixComponent colorProfileMatrix;
 

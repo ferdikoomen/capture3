@@ -1,0 +1,14 @@
+Capture3--ColorCorrectionComponent QTableWidget {
+	min-height: 82px;
+	max-height: 82px;
+}
+
+Capture3--ColorCorrectionComponent QTableWidget QHeaderView::section:vertical {
+	min-width: 40px;
+	max-width: 40px;
+}
+
+Capture3--ColorCorrectionComponent QLabel#messages,
+Capture3--ColorCorrectionComponent QLabel#source {
+	min-height: 18px;
+}

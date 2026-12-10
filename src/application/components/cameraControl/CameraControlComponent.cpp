@@ -46,6 +46,7 @@ namespace Capture3
 		buttonFocusFarPlus("+"),
 		buttonFocusFarPreview("▸"),
 		button("Capture"),
+		buttonOpen("Open raw file"),
 
 		// Exposure matrix
 		group("Exposure Value (EV) / Light Value (LV)"),
@@ -169,9 +170,10 @@ namespace Capture3
 		addWidget(&labelMergeRange, 9, 1);
 		addWidget(&inputMergeRange, 10, 1);
 		addWidget(&button, 10, 2);
+		addWidget(&buttonOpen, 11, 2);
 
 		// Add some spacing after the button
-		setRowMinimumHeight(11, 20);
+		setRowMinimumHeight(12, 20);
 
 		// Stretch columns
 		setColumnStretch(0, 1);
@@ -493,5 +495,11 @@ namespace Capture3
 	const QPushButton &CameraControlComponent::getButton() const
 	{
 		return button;
+	}
+
+
+	const QPushButton &CameraControlComponent::getButtonOpen() const
+	{
+		return buttonOpen;
 	}
 }
