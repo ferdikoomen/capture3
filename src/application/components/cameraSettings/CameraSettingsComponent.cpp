@@ -123,7 +123,7 @@ namespace Capture3
 
 	CameraSettingsComponent::~CameraSettingsComponent()
 	{
-		QObject::disconnect(&button, nullptr, nullptr, nullptr);
+		QObject::disconnect(&button, nullptr, this, nullptr);
 
 		labelCameraName.deleteLater();
 		labelCameraPort.deleteLater();

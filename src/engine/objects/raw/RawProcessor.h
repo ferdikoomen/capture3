@@ -8,7 +8,6 @@
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>
-#include <opencv2/highgui.hpp>
 #include <libraw/libraw.h>
 #include <libraw/libraw_types.h>
 #include <QtCore/QString>

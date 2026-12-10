@@ -8,7 +8,7 @@
 #include <QtWidgets/QTabBar>
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QMenu>
-#include <QtWidgets/QAction>
+#include <QtGui/QAction>
 #include <QtWidgets/QPushButton>
 #include <QtWidgets/QStyle>
 #include <QtGui/QResizeEvent>

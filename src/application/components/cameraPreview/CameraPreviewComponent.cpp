@@ -15,7 +15,7 @@ namespace Capture3
 		addWidget(&labelBattery);
 
 		// Listen to battery level updates
-		QObject::connect(&camera, &Camera::onUpdateBatteryLevel, [this]() {
+		QObject::connect(&camera, &Camera::onUpdateBatteryLevel, this, [this]() {
 			labelBattery.setText("Battery: " + this->camera.getBatteryLevel());
 		});
 	}
@@ -23,7 +23,7 @@ namespace Capture3
 
 	CameraPreviewComponent::~CameraPreviewComponent()
 	{
-		QObject::disconnect(&camera, nullptr, nullptr, nullptr);
+		QObject::disconnect(&camera, nullptr, this, nullptr);
 		image.deleteLater();
 		labelBattery.deleteLater();
 	}

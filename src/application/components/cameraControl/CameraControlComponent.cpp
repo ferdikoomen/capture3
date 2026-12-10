@@ -121,7 +121,7 @@ namespace Capture3
 		// Set headers and create empty labels
 		for (unsigned int y = 0; y < camera.getExposureMatrix().getHeight(); y++) {
 			for (unsigned int x = 0; x < camera.getExposureMatrix().getWidth(); x++) {
-				table.addLabel(y, x, QString::null);
+				table.addLabel(y, x, QString());
 			}
 		}
 
@@ -143,7 +143,7 @@ namespace Capture3
 		addWidget(&group, 4, 0, 1, 4);
 
 		layoutFocusNear.setSpacing(3);
-		layoutFocusNear.setMargin(0);
+		layoutFocusNear.setContentsMargins(0, 0, 0, 0);
 		layoutFocusNear.setAlignment(Qt::AlignTop | Qt::AlignLeft);
 		layoutFocusNear.addWidget(&sliderFocusNear);
 		layoutFocusNear.addWidget(&fieldFocusNear);
@@ -154,7 +154,7 @@ namespace Capture3
 		addLayout(&layoutFocusNear, 6, 0, 1, 4);
 
 		layoutFocusFar.setSpacing(3);
-		layoutFocusFar.setMargin(0);
+		layoutFocusFar.setContentsMargins(0, 0, 0, 0);
 		layoutFocusFar.setAlignment(Qt::AlignTop | Qt::AlignLeft);
 		layoutFocusFar.addWidget(&sliderFocusFar);
 		layoutFocusFar.addWidget(&fieldFocusFar);
@@ -227,22 +227,22 @@ namespace Capture3
 
 	CameraControlComponent::~CameraControlComponent()
 	{
-		QObject::disconnect(&inputAperture, nullptr, nullptr, nullptr);
-		QObject::disconnect(&inputShutterSpeed, nullptr, nullptr, nullptr);
-		QObject::disconnect(&inputIso, nullptr, nullptr, nullptr);
-		QObject::disconnect(&inputShots, nullptr, nullptr, nullptr);
-		QObject::disconnect(&inputRange, nullptr, nullptr, nullptr);
-		QObject::disconnect(&inputStep, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldFocusNear, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldFocusFar, nullptr, nullptr, nullptr);
-		QObject::disconnect(&table, nullptr, nullptr, nullptr);
-		QObject::disconnect(&buttonFocusNearMin, nullptr, nullptr, nullptr);
-		QObject::disconnect(&buttonFocusNearPlus, nullptr, nullptr, nullptr);
-		QObject::disconnect(&buttonFocusNearPreview, nullptr, nullptr, nullptr);
-		QObject::disconnect(&buttonFocusFarMin, nullptr, nullptr, nullptr);
-		QObject::disconnect(&buttonFocusFarPlus, nullptr, nullptr, nullptr);
-		QObject::disconnect(&buttonFocusFarPreview, nullptr, nullptr, nullptr);
-		QObject::disconnect(&timer, nullptr, nullptr, nullptr);
+		QObject::disconnect(&inputAperture, nullptr, this, nullptr);
+		QObject::disconnect(&inputShutterSpeed, nullptr, this, nullptr);
+		QObject::disconnect(&inputIso, nullptr, this, nullptr);
+		QObject::disconnect(&inputShots, nullptr, this, nullptr);
+		QObject::disconnect(&inputRange, nullptr, this, nullptr);
+		QObject::disconnect(&inputStep, nullptr, this, nullptr);
+		QObject::disconnect(&fieldFocusNear, nullptr, this, nullptr);
+		QObject::disconnect(&fieldFocusFar, nullptr, this, nullptr);
+		QObject::disconnect(&table, nullptr, this, nullptr);
+		QObject::disconnect(&buttonFocusNearMin, nullptr, this, nullptr);
+		QObject::disconnect(&buttonFocusNearPlus, nullptr, this, nullptr);
+		QObject::disconnect(&buttonFocusNearPreview, nullptr, this, nullptr);
+		QObject::disconnect(&buttonFocusFarMin, nullptr, this, nullptr);
+		QObject::disconnect(&buttonFocusFarPlus, nullptr, this, nullptr);
+		QObject::disconnect(&buttonFocusFarPreview, nullptr, this, nullptr);
+		QObject::disconnect(&timer, nullptr, this, nullptr);
 
 		timer.stop();
 		timer.deleteLater();

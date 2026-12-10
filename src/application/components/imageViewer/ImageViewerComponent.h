@@ -4,7 +4,7 @@
 
 #include <QtWidgets/QWidget>
 #include <QtWidgets/QRadioButton>
-#include <QtWidgets/QCheckbox>
+#include <QtWidgets/QCheckBox>
 
 
 #include "ImageViewerComponentDisplay.h"

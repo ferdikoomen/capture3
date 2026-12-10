@@ -12,27 +12,31 @@ namespace Capture3
 	static void readBytes(double *data, const unsigned int bytes, const QString &path)
 	{
 		QFile file(path);
-		file.open(QIODevice::ReadOnly);
-		file.read((char *) data, bytes * sizeof(double));
-		file.close();
+		if (file.open(QIODevice::ReadOnly)) {
+			file.read((char *) data, bytes * sizeof(double));
+			file.close();
+		}
 	}
 
 
 	static void writeBytes(const double *data, const unsigned int bytes, const QString &path)
 	{
 		QFile file(path);
-		file.open(QIODevice::WriteOnly);
-		file.write((const char *) data, bytes * sizeof(double));
-		file.close();
+		if (file.open(QIODevice::WriteOnly)) {
+			file.write((const char *) data, bytes * sizeof(double));
+			file.close();
+		}
 	}
 
 
 	static QString readString(const QString &path)
 	{
 		QFile file(path);
-		file.open(QFile::ReadOnly);
-		QString content = file.readAll();
-		file.close();
+		QString content;
+		if (file.open(QFile::ReadOnly)) {
+			content = file.readAll();
+			file.close();
+		}
 		return content;
 	}
 }

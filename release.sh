@@ -1,36 +1,34 @@
 #!/bin/sh
+set -e
 
 
-# Run NPM
-yarn install
-yarn run build
+# Build the stylesheet
+npm install
+npm run build
 
 
 # Clean directory
 rm -rf build/release
-mkdir -p build/release
-cd build/release
 
 
-# Run CMAKE, with GCC 6.x compiler
-cmake -D CMAKE_BUILD_TYPE=Release ../../
+# Run CMake, with the default (Apple Clang) compiler
+cmake -S . -B build/release -G Ninja -D CMAKE_BUILD_TYPE=Release
 
 
-# Build the application
-make -j 8
-make install
-cd ../../
+# Build the application and create a standalone app bundle
+cmake --build build/release
+cmake --install build/release
 
 
 # Code APP
-codesign --force --deep --verbose --sign "Developer ID Application: Ferdi Koomen" build/release/bin/Capture3.app
-codesign --verbose --verify build/release/bin/Capture3.app
+codesign --force --deep --verbose --sign "Developer ID Application: Ferdi Koomen" build/release/install/Capture3.app
+codesign --verbose --verify build/release/install/Capture3.app
 
 
 # Build a DMG file
-dmgcanvas installer/installer.dmgCanvas build/release/bin/Capture3.dmg
+dmgcanvas installer/installer.dmgCanvas build/release/install/Capture3.dmg
 
 
 # Code sign DMG file
-codesign --verbose --sign "Developer ID Application: Ferdi Koomen" build/release/bin/Capture3.dmg
-codesign --verbose --verify build/release/bin/Capture3.dmg
+codesign --verbose --sign "Developer ID Application: Ferdi Koomen" build/release/install/Capture3.dmg
+codesign --verbose --verify build/release/install/Capture3.dmg

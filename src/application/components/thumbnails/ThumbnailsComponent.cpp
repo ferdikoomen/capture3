@@ -63,7 +63,7 @@ namespace Capture3
 
 				// Delete component
 				ThumbnailsComponentItem *thumb = items[i];
-				QObject::disconnect(thumb, nullptr, nullptr, nullptr);
+				QObject::disconnect(thumb, nullptr, this, nullptr);
 				removeWidget(thumb);
 				thumb->deleteLater();
 
@@ -80,7 +80,7 @@ namespace Capture3
 	{
 		// Remove all items
 		for (ThumbnailsComponentItem *item : items) {
-			QObject::disconnect(item, nullptr, nullptr, nullptr);
+			QObject::disconnect(item, nullptr, this, nullptr);
 			removeWidget(item);
 			item->deleteLater();
 		}

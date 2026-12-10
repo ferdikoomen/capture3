@@ -46,7 +46,7 @@ namespace Capture3
 		// nextFileRaw.setFile(filePath);
 
 		// DEMO
-		const QString filePath = QStandardPaths::standardLocations(QStandardPaths::DataLocation).last().replace("Capture3.appContents", "Capture3.app/Contents") + "/DSC_0001.NEF";
+		const QString filePath = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation).last().replace("Capture3.appContents", "Capture3.app/Contents") + "/DSC_0001.NEF";
 		nextFileRaw.setFile(filePath);
 		return nextFileRaw;
 	}
@@ -60,7 +60,7 @@ namespace Capture3
 		// nextFileImage.setFile(filePath);
 
 		// DEMO
-		const QString filePath = QStandardPaths::standardLocations(QStandardPaths::DataLocation).last().replace("Capture3.appContents", "Capture3.app/Contents") + "/DSC_0001.NEF";
+		const QString filePath = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation).last().replace("Capture3.appContents", "Capture3.app/Contents") + "/DSC_0001.NEF";
 		nextFileRaw.setFile(filePath);
 		return nextFileImage;
 	}

@@ -63,7 +63,7 @@ namespace Capture3
 
 	CurveComponent::~CurveComponent()
 	{
-		QObject::disconnect(&toggle, nullptr, nullptr, nullptr);
+		QObject::disconnect(&toggle, nullptr, this, nullptr);
 		toggle.deleteLater();
 		curve = nullptr;
 	}
@@ -73,8 +73,8 @@ namespace Capture3
 	{
 		mouseLeftDown = (event->button() == Qt::LeftButton);
 		mouseRightDown = (event->button() == Qt::RightButton);
-		mouseDownX = mousePosX = event->x();
-		mouseDownY = mousePosY = event->y();
+		mouseDownX = mousePosX = event->position().x();
+		mouseDownY = mousePosY = event->position().y();
 		event->accept();
 	}
 
@@ -92,8 +92,8 @@ namespace Capture3
 		if (mouseLeftDown) {
 
 			// Move camera
-			offsetX -= (mousePosX - event->x());
-			offsetY -= (mousePosY - event->y());
+			offsetX -= (mousePosX - event->position().x());
+			offsetY -= (mousePosY - event->position().y());
 			redraw();
 
 		} else if (mouseRightDown) {
@@ -105,7 +105,7 @@ namespace Capture3
 			const double originalH = h * scale;
 
 			// Get new scale
-			scale += (mousePosY - event->y()) / (50.0 / scale);
+			scale += (mousePosY - event->position().y()) / (50.0 / scale);
 			scale = scale < 1.0 ? 1.0 : scale;
 			scale = scale > 10.0 ? 10.0 : scale;
 
@@ -120,8 +120,8 @@ namespace Capture3
 		}
 
 		// Store mouse position
-		mousePosX = event->x();
-		mousePosY = event->y();
+		mousePosX = event->position().x();
+		mousePosY = event->position().y();
 		event->accept();
 	}
 

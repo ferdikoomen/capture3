@@ -25,10 +25,12 @@ namespace Capture3
 	{
 		// Load preview file
 		QFile file(FILE_COLOR_CHART);
-		file.open(QIODevice::ReadOnly);
-		std::vector<char> buffer((size_t) file.size());
-		file.read(buffer.data(), file.size());
-		file.close();
+		std::vector<char> buffer;
+		if (file.open(QIODevice::ReadOnly)) {
+			buffer.resize((size_t) file.size());
+			file.read(buffer.data(), file.size());
+			file.close();
+		}
 
 		// Decode background
 		cv::Mat background = cv::imdecode(buffer, cv::IMREAD_COLOR);

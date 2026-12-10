@@ -25,7 +25,7 @@ namespace Capture3
 
 		// Add items
 		layout.setSpacing(0);
-		layout.setMargin(0);
+		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setAlignment(Qt::AlignTop | Qt::AlignLeft);
 		layout.addWidget(&graphic);
@@ -50,8 +50,8 @@ namespace Capture3
 
 	ThumbnailsComponentItem::~ThumbnailsComponentItem()
 	{
-		QObject::disconnect(&buttonExport, nullptr, nullptr, nullptr);
-		QObject::disconnect(&buttonRemove, nullptr, nullptr, nullptr);
+		QObject::disconnect(&buttonExport, nullptr, this, nullptr);
+		QObject::disconnect(&buttonRemove, nullptr, this, nullptr);
 
 		buttonExport.deleteLater();
 		buttonRemove.deleteLater();

@@ -30,15 +30,15 @@ namespace Capture3
 
 	CameraPreviewComponentImage::~CameraPreviewComponentImage()
 	{
-		QObject::disconnect(&camera, nullptr, nullptr, nullptr);
+		QObject::disconnect(&camera, nullptr, this, nullptr);
 	}
 
 
 	void CameraPreviewComponentImage::mousePressEvent(QMouseEvent *event)
 	{
 		// Store focus (percentage)
-		focusX = (double) event->x() / (double) width();
-		focusY = (double) event->y() / (double) height();
+		focusX = (double) event->position().x() / (double) width();
+		focusY = (double) event->position().y() / (double) height();
 
 		// Redraw interface to show selected area
 		redraw();

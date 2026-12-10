@@ -42,12 +42,12 @@ namespace Capture3
 	Camera::~Camera()
 	{
 		// Stop preview timer
-		QObject::disconnect(&timerPreview, nullptr, nullptr, nullptr);
+		QObject::disconnect(&timerPreview, nullptr, this, nullptr);
 		timerPreview.stop();
 		timerPreview.deleteLater();
 
 		// Stop battery level timer
-		QObject::disconnect(&timerBatteryLevel, nullptr, nullptr, nullptr);
+		QObject::disconnect(&timerBatteryLevel, nullptr, this, nullptr);
 		timerBatteryLevel.stop();
 		timerBatteryLevel.deleteLater();
 	}

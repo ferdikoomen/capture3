@@ -4,10 +4,10 @@
 
 #include <cmath>
 #include <QtWidgets/QWidget>
-#include <QtWidgets/QOpenGLWidget>
-#include <QtGui/QOpenGLBuffer>
-#include <QtGui/QOpenGLVertexArrayObject>
-#include <QtGui/QOpenGLShaderProgram>
+#include <QtOpenGLWidgets/QOpenGLWidget>
+#include <QtOpenGL/QOpenGLBuffer>
+#include <QtOpenGL/QOpenGLVertexArrayObject>
+#include <QtOpenGL/QOpenGLShaderProgram>
 #include <QtGui/QMatrix4x4>
 #include <QtGui/QScreen>
 #include <QtGui/QKeyEvent>

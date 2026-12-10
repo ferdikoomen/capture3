@@ -21,7 +21,7 @@ namespace Capture3
 
 		// Add items
 		layout.setSpacing(0);
-		layout.setMargin(0);
+		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setAlignment(Qt::AlignTop | Qt::AlignLeft);
 		layout.addWidget(&tabs);
@@ -43,7 +43,7 @@ namespace Capture3
 
 	PanelTabsComponent::~PanelTabsComponent()
 	{
-		QObject::disconnect(&button, nullptr, nullptr, nullptr);
+		QObject::disconnect(&button, nullptr, this, nullptr);
 
 		action1.deleteLater();
 		action2.deleteLater();

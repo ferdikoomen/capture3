@@ -12,7 +12,7 @@ namespace Capture3
 	{
 		// Set layout
 		layout.setSpacing(3);
-		layout.setMargin(0);
+		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setAlignment(Qt::AlignTop | Qt::AlignLeft);
 
@@ -52,7 +52,7 @@ namespace Capture3
 
 	void PanelTabComponent::setMargin(const int value)
 	{
-		layout.setMargin(value);
+		layout.setContentsMargins(value, value, value, value);
 	}
 
 

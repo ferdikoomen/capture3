@@ -80,7 +80,7 @@ namespace Capture3
 	void TableComponent::addItem(const unsigned int row, const unsigned int column, const bool value)
 	{
 		auto *item = new QTableWidgetItem(value ? "✓" : "✕");
-		item->setTextColor(
+		item->setForeground(
 			value ?
 			COLOR_GREEN :
 			COLOR_RED

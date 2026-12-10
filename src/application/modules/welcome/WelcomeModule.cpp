@@ -35,8 +35,8 @@ namespace Capture3
 
 	WelcomeModule::~WelcomeModule()
 	{
-		QObject::disconnect(&thumbnailsPanel.getThumbnails(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&cameraPanel.getCameraControl().getButton(), nullptr, nullptr, nullptr);
+		QObject::disconnect(&thumbnailsPanel.getThumbnails(), nullptr, this, nullptr);
+		QObject::disconnect(&cameraPanel.getCameraControl().getButton(), nullptr, this, nullptr);
 
 		cameraPanel.deleteLater();
 		thumbnailsPanel.deleteLater();

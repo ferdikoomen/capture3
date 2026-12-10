@@ -11,7 +11,7 @@ namespace Capture3
 	{
 		// Add items
 		layout.setSpacing(3);
-		layout.setMargin(0);
+		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setAlignment(Qt::AlignTop | Qt::AlignLeft);
 		container.setLayout(&layout);
@@ -43,7 +43,7 @@ namespace Capture3
 
 	void ScrollComponent::setMargin(const int value)
 	{
-		layout.setMargin(value);
+		layout.setContentsMargins(value, value, value, value);
 	}
 
 

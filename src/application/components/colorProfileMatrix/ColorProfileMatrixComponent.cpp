@@ -188,30 +188,30 @@ namespace Capture3
 	ColorProfileMatrixComponent::~ColorProfileMatrixComponent()
 	{
 		// Disconnect signals
-		QObject::disconnect(&sliderM11, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM12, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM13, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM14, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM21, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM22, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM23, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM24, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM31, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM32, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM33, nullptr, nullptr, nullptr);
-		QObject::disconnect(&sliderM34, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM11, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM12, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM13, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM14, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM21, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM22, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM23, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM24, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM31, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM32, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM33, nullptr, nullptr, nullptr);
-		QObject::disconnect(&fieldM34, nullptr, nullptr, nullptr);
+		QObject::disconnect(&sliderM11, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM12, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM13, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM14, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM21, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM22, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM23, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM24, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM31, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM32, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM33, nullptr, this, nullptr);
+		QObject::disconnect(&sliderM34, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM11, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM12, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM13, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM14, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM21, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM22, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM23, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM24, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM31, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM32, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM33, nullptr, this, nullptr);
+		QObject::disconnect(&fieldM34, nullptr, this, nullptr);
 
 		// Cleanup data
 		preview.reset();

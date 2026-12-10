@@ -52,27 +52,27 @@ namespace Capture3
 
 	ImageViewerComponent::~ImageViewerComponent()
 	{
-		QObject::disconnect(&menu.getButtonRGB(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonRGB_R(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonRGB_G(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonRGB_B(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonHSB(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonHSB_H(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonHSB_S(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonHSB_B(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonXYZ(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonXYZ_X(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonXYZ_Y(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonXYZ_Z(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonXYV(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonXYV_X(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonXYV_Y(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonXYV_V(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonLAB(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonLAB_L(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonLAB_A(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&menu.getButtonLAB_B(), nullptr, nullptr, nullptr);
-		QObject::disconnect(&display, nullptr, nullptr, nullptr);
+		QObject::disconnect(&menu.getButtonRGB(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonRGB_R(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonRGB_G(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonRGB_B(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonHSB(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonHSB_H(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonHSB_S(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonHSB_B(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonXYZ(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonXYZ_X(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonXYZ_Y(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonXYZ_Z(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonXYV(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonXYV_X(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonXYV_Y(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonXYV_V(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonLAB(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonLAB_L(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonLAB_A(), nullptr, this, nullptr);
+		QObject::disconnect(&menu.getButtonLAB_B(), nullptr, this, nullptr);
+		QObject::disconnect(&display, nullptr, this, nullptr);
 
 		display.deleteLater();
 		menu.deleteLater();

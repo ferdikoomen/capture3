@@ -9,6 +9,7 @@
 #include <QtGui/QImage>
 #include <QtGui/QPixmap>
 #include <QtGui/QPainter>
+#include <QtGui/QPainterPath>
 #include <QtGui/QColor>
 #include <QtGui/QFont>
 

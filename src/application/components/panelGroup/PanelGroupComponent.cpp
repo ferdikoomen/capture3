@@ -16,7 +16,7 @@ namespace Capture3
 	{
 		// Set layout to expand (horizontally)
 		contentLayout.setSpacing(3);
-		contentLayout.setMargin(0);
+		contentLayout.setContentsMargins(0, 0, 0, 0);
 		contentLayout.setContentsMargins(0, 0, 0, 0);
 		contentLayout.setAlignment(Qt::AlignTop | Qt::AlignLeft);
 		content.setLayout(&contentLayout);
@@ -24,7 +24,7 @@ namespace Capture3
 
 		// Add items
 		layout.setSpacing(0);
-		layout.setMargin(0);
+		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setContentsMargins(0, 0, 0, 0);
 		layout.setAlignment(Qt::AlignTop | Qt::AlignLeft);
 		layout.addWidget(&button);
@@ -44,7 +44,7 @@ namespace Capture3
 
 	PanelGroupComponent::~PanelGroupComponent()
 	{
-		QObject::disconnect(&button, nullptr, nullptr, nullptr);
+		QObject::disconnect(&button, nullptr, this, nullptr);
 
 		contentLayout.deleteLater();
 		content.deleteLater();
@@ -61,7 +61,7 @@ namespace Capture3
 
 	void PanelGroupComponent::setMargin(const int value)
 	{
-		contentLayout.setMargin(value);
+		contentLayout.setContentsMargins(value, value, value, value);
 	}
 
 

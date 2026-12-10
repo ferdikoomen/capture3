@@ -281,8 +281,8 @@ namespace Capture3
 	{
 		mouseLeftDown = (event->button() == Qt::LeftButton);
 		mouseRightDown = (event->button() == Qt::RightButton);
-		mousePosX = event->x();
-		mousePosY = event->y();
+		mousePosX = event->position().x();
+		mousePosY = event->position().y();
 		event->accept();
 	}
 
@@ -299,19 +299,19 @@ namespace Capture3
 	{
 		// Move camera
 		if (mouseLeftDown) {
-			cameraAlpha += (mousePosY - event->y());
-			cameraBeta += (mousePosX - event->x());
+			cameraAlpha += (mousePosY - event->position().y());
+			cameraBeta += (mousePosX - event->position().x());
 			updateCamera();
 			update();
 		} else if (mouseRightDown) {
-			cameraRadius -= (mousePosY - event->y()) / (50.0 / cameraRadius);
+			cameraRadius -= (mousePosY - event->position().y()) / (50.0 / cameraRadius);
 			updateCamera();
 			update();
 		}
 
 		// Save mouse position
-		mousePosX = event->x();
-		mousePosY = event->y();
+		mousePosX = event->position().x();
+		mousePosY = event->position().y();
 		event->accept();
 	}
 
