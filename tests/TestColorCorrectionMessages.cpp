@@ -104,6 +104,19 @@ namespace Capture3
 	}
 
 
+	void TestColorCorrectionMessages::uncorrectedMessageDependsOnRejectedChart()
+	{
+		QCOMPARE(
+			colorCorrectionUncorrectedMessage(false),
+			QString("No chart found and no saved correction — image shown uncorrected")
+		);
+		QCOMPARE(
+			colorCorrectionUncorrectedMessage(true),
+			QString("No saved correction — image shown uncorrected")
+		);
+	}
+
+
 	void TestColorCorrectionMessages::messagesComeInOrder()
 	{
 		ColorCorrection correction = makeCorrection();

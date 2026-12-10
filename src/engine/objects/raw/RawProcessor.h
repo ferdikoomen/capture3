@@ -56,7 +56,6 @@ namespace Capture3
 
 			// Process a single file, returns nullptr when the file
 			// cannot be opened or is not usable. The caller owns the image.
-
 			Image *processFile(const QString &filePath);
 
 		private:

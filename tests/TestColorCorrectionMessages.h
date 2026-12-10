@@ -27,6 +27,8 @@ namespace Capture3
 
 			void savedCorrectionNamesSourceAndDate();
 
+			void uncorrectedMessageDependsOnRejectedChart();
+
 			void messagesComeInOrder();
 	};
 }

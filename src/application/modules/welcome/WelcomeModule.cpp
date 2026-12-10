@@ -16,6 +16,10 @@ namespace Capture3
 	WelcomeModule::WelcomeModule(Engine &engine) :
 		ModuleComponent("Welcome"),
 		engine(engine),
+		cameraRGB(),
+		currentImage(nullptr),
+		currentImageHasChart(false),
+		shownImage(nullptr),
 		cameraPanel(engine.getCamera()),
 		thumbnailsPanel(),
 		imagePanel(),
@@ -23,10 +27,7 @@ namespace Capture3
 		dynamicRangePanel(),
 		profileCurvesPanel(),
 		profileResultPanel(),
-		patchesPanel(),
-		cameraRGB(),
-		currentImage(nullptr),
-		currentImageHasChart(false)
+		patchesPanel()
 	{
 		// Add items
 		addWidget(&cameraPanel);
@@ -68,6 +69,7 @@ namespace Capture3
 
 	void WelcomeModule::showImage(const Image *image)
 	{
+		shownImage = image;
 		thumbnailsPanel.getThumbnails().select(image);
 		imagePanel.getImageViewer().show(image);
 		imageDataPanel.getImageHistogram().show(image);
@@ -86,6 +88,7 @@ namespace Capture3
 		}
 
 		// Remove image from interface
+		shownImage = nullptr;
 		thumbnailsPanel.getThumbnails().remove(image);
 		imagePanel.getImageViewer().reset();
 		imageDataPanel.getImageHistogram().reset();
@@ -148,6 +151,7 @@ namespace Capture3
 
 		// Detect color chart
 		QStringList messages;
+		bool chartRejected = false;
 		image->convertRGB();
 		std::unique_ptr<ColorChart> chartDetected(detectColorChart(image));
 		std::unique_ptr<ColorChart> chartReference;
@@ -170,6 +174,7 @@ namespace Capture3
 				currentImageHasChart = true;
 			} else {
 				messages << "A chart-like shape was found and rejected: " + solved.message;
+				chartRejected = true;
 				chartDetected.reset();
 				chartReference.reset();
 			}
@@ -177,7 +182,7 @@ namespace Capture3
 
 		// Apply the active correction with the current switches, or show the image uncorrected
 		if (colorCorrection == nullptr) {
-			messages << "No chart found and no saved correction — image shown uncorrected";
+			messages << colorCorrectionUncorrectedMessage(chartRejected);
 			image->gammaCorrection();
 			result.reset();
 		} else {
@@ -232,17 +237,25 @@ namespace Capture3
 
 	void WelcomeModule::applyStages()
 	{
-		if (currentImage == nullptr || colorCorrection == nullptr) {
+		if (colorCorrection == nullptr) {
 			return;
 		}
 
-		// Re-apply to the kept camera RGB, nothing is solved again
-		ColorCorrectionComponent &result = profileResultPanel.getColorCorrection();
-		colorCorrection->apply(cameraRGB, *currentImage, result.useMatrix(), result.useToneCurve());
-		if (currentImageHasChart) {
+		// Re-render the chart panels from the last accepted chart (the one the active correction
+		// was solved from), also when the current image has no chart
+		if (colorChartDetected != nullptr) {
 			showCorrectedChart(colorChartReference.get(), colorChartDetected.get());
 		}
-		showImage(currentImage);
+
+		// Re-apply to the kept camera RGB, nothing is solved again. The viewer only follows
+		// when it shows the current image, not when another thumbnail is selected.
+		if (currentImage != nullptr) {
+			ColorCorrectionComponent &result = profileResultPanel.getColorCorrection();
+			colorCorrection->apply(cameraRGB, *currentImage, result.useMatrix(), result.useToneCurve());
+			if (shownImage == currentImage) {
+				showImage(currentImage);
+			}
+		}
 	}
 
 

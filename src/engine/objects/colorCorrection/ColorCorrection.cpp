@@ -259,11 +259,12 @@ namespace Capture3
 			error = "Unsupported color correction version";
 			return false;
 		}
-		if (!readNumber(root["exposure"], parsed.exposure)) {
+		if (!readNumber(root["exposure"], parsed.exposure) || parsed.exposure <= 0) {
 			error = "Invalid exposure";
 			return false;
 		}
-		if (!readNumbers(root["gains"], 3, parsed.gains)) {
+		if (!readNumbers(root["gains"], 3, parsed.gains) ||
+			parsed.gains[0] <= 0 || parsed.gains[1] <= 0 || parsed.gains[2] <= 0) {
 			error = "Invalid white balance gains";
 			return false;
 		}
@@ -272,7 +273,9 @@ namespace Capture3
 			return false;
 		}
 		parsed.toneCurve.assign(COLOR_CORRECTION_TONE_CURVE_SIZE, 0);
-		if (!readNumbers(root["toneCurve"], COLOR_CORRECTION_TONE_CURVE_SIZE, parsed.toneCurve.data())) {
+		if (!readNumbers(root["toneCurve"], COLOR_CORRECTION_TONE_CURVE_SIZE, parsed.toneCurve.data()) ||
+			parsed.toneCurve[0] != 0 ||
+			!std::is_sorted(parsed.toneCurve.begin(), parsed.toneCurve.end())) {
 			error = "Invalid tone curve";
 			return false;
 		}

@@ -36,6 +36,16 @@ namespace Capture3
 	}
 
 
+	// Status line for an image shown uncorrected because there is no saved correction.
+	// chartRejected: a chart-like shape was found in the image and rejected (reported separately).
+	static QString colorCorrectionUncorrectedMessage(const bool chartRejected)
+	{
+		return chartRejected
+			? QString("No saved correction — image shown uncorrected")
+			: QString("No chart found and no saved correction — image shown uncorrected");
+	}
+
+
 	// Warnings and status lines for an image the correction is applied to, in display order:
 	// excluded patches, uneven lighting, changed exposure and, when the chart was not in
 	// this image, where the correction came from.

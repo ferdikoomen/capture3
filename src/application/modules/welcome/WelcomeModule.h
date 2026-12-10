@@ -88,6 +88,9 @@ namespace Capture3
 			Image *currentImage;
 			bool currentImageHasChart;
 
+			// The image in the viewer (nullptr after a remove)
+			const Image *shownImage;
+
 			CameraPanel cameraPanel;
 			ThumbnailsPanel thumbnailsPanel;
 			ImagePanel imagePanel;

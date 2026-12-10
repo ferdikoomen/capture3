@@ -139,7 +139,7 @@ namespace Capture3
 		awkward.gains[2] = 2.0 / 3.0;
 		awkward.matrix[4] = 1.0e-300;
 		awkward.matrix[5] = -123456789.12345678;
-		awkward.toneCurve[17] = 0.7071067811865476;
+		awkward.toneCurve[181] = 0.7071067811865476; // between samples 180 and 182, so the curve stays non-decreasing
 		awkward.report.afterMean = 4.9e-324;
 		awkward.sourceShutterSpeed = 1.0 / 125.0;
 		QVERIFY(awkward.save(path));
@@ -202,6 +202,12 @@ namespace Capture3
 		QTest::newRow("toneCurve containing null") << "toneNull";
 		QTest::newRow("exposure missing") << "exposure";
 		QTest::newRow("exposure a string") << "exposureString";
+		QTest::newRow("exposure 0") << "exposureZero";
+		QTest::newRow("exposure negative") << "exposureNegative";
+		QTest::newRow("gain 0") << "gainZero";
+		QTest::newRow("gain negative") << "gainNegative";
+		QTest::newRow("toneCurve not starting at 0") << "toneStart";
+		QTest::newRow("toneCurve decreasing") << "toneDecreasing";
 		QTest::newRow("version missing") << "versionMissing";
 		QTest::newRow("not an object") << "array";
 		QTest::newRow("empty file") << "empty";
@@ -262,6 +268,22 @@ namespace Capture3
 				root.remove("exposure");
 			} else if (kind == "exposureString") {
 				root["exposure"] = "1.0";
+			} else if (kind == "exposureZero") {
+				root["exposure"] = 0.0;
+			} else if (kind == "exposureNegative") {
+				root["exposure"] = -1.0;
+			} else if (kind == "gainZero" || kind == "gainNegative") {
+				QJsonArray gains = root["gains"].toArray();
+				gains[2] = kind == "gainZero" ? 0.0 : -1.5;
+				root["gains"] = gains;
+			} else if (kind == "toneStart") {
+				QJsonArray curve = root["toneCurve"].toArray();
+				curve[0] = 0.001;
+				root["toneCurve"] = curve;
+			} else if (kind == "toneDecreasing") {
+				QJsonArray curve = root["toneCurve"].toArray();
+				curve[100] = curve[99].toDouble() - 0.01;
+				root["toneCurve"] = curve;
 			}
 			data = QJsonDocument(root).toJson();
 		}
