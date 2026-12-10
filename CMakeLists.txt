@@ -131,13 +131,17 @@ qt_add_shaders(${PROJECT_NAME} "shaders"
 
 #
 # TESTS
+# Release builds (release.sh) configure with -D BUILD_TESTING=OFF.
 #
-enable_testing()
-qt_add_executable(Capture3Tests ${TEST_FILES})
-target_link_libraries(Capture3Tests PRIVATE capture3core Qt6::Test)
-target_link_options(Capture3Tests PRIVATE -Wl,-no_warn_duplicate_libraries)
-target_compile_definitions(Capture3Tests PRIVATE CAPTURE3_TEST_NEF="${TEST_FILE}")
-add_test(NAME Capture3Tests COMMAND Capture3Tests)
+option(BUILD_TESTING "Build the tests" ON)
+if (BUILD_TESTING)
+    enable_testing()
+    qt_add_executable(Capture3Tests ${TEST_FILES})
+    target_link_libraries(Capture3Tests PRIVATE capture3core Qt6::Test)
+    target_link_options(Capture3Tests PRIVATE -Wl,-no_warn_duplicate_libraries)
+    target_compile_definitions(Capture3Tests PRIVATE CAPTURE3_TEST_NEF="${TEST_FILE}")
+    add_test(NAME Capture3Tests COMMAND Capture3Tests)
+endif ()
 
 
 #
