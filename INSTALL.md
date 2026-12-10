@@ -58,7 +58,8 @@ open build/debug/bin/Capture3.app
 ./release.sh
 ```
 
-This creates a standalone `build/release/install/Capture3.app` (Qt frameworks, Qt plugins and
-Homebrew libraries are copied into the bundle by `macdeployqt`), signs it and builds a DMG.
+This creates a standalone `build/release/install/Capture3.app` (Qt frameworks, Qt plugins,
+Homebrew libraries and the gphoto2 camera drivers are copied into the bundle), signs it and
+builds a DMG. The app does not need Homebrew on the machine where it runs.
 Code signing requires a "Developer ID Application" certificate, the DMG requires
 [DMG Canvas](https://www.araelium.com/dmgcanvas).

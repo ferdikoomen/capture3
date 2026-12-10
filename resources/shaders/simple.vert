@@ -1,14 +1,17 @@
-#version 410 core
+#version 440
 
-in vec4 vertexPosition;
-in vec4 vertexColor;
+layout(location = 0) in vec3 vertexPosition;
+layout(location = 1) in vec3 vertexColor;
 
-uniform mat4 matrix;
+layout(location = 0) out vec4 color;
 
-out vec4 color;
+layout(std140, binding = 0) uniform buf {
+	mat4 matrix;
+	float pointSize;
+};
 
 void main()
 {
-	color = vertexColor;
-	gl_Position = matrix * vertexPosition;
+	color = vec4(vertexColor, 1.0);
+	gl_Position = matrix * vec4(vertexPosition, 1.0);
 }

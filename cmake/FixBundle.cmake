@@ -16,7 +16,7 @@ file(REMOVE
         "${APP}/Contents/PlugIns/platforminputcontexts/libqtvirtualkeyboardplugin.dylib"
         )
 
-file(GLOB_RECURSE LIBRARIES "${APP}/Contents/Frameworks/*.dylib" "${APP}/Contents/PlugIns/*.dylib")
+file(GLOB_RECURSE LIBRARIES "${APP}/Contents/Frameworks/*.dylib" "${APP}/Contents/PlugIns/*.dylib" "${APP}/Contents/PlugIns/*.so")
 foreach (LIBRARY ${LIBRARIES})
     if (IS_SYMLINK "${LIBRARY}")
         continue()

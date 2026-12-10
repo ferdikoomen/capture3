@@ -1,8 +1,8 @@
-#version 410 core
+#version 440
 
-in vec4 color;
+layout(location = 0) in vec4 color;
 
-out vec4 finalColor;
+layout(location = 0) out vec4 finalColor;
 
 void main()
 {

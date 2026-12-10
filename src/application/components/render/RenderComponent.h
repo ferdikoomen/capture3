@@ -3,18 +3,17 @@
 
 
 #include <cmath>
+#include <memory>
+#include <vector>
+#include <rhi/qrhi.h>
 #include <QtWidgets/QWidget>
-#include <QtOpenGLWidgets/QOpenGLWidget>
-#include <QtOpenGL/QOpenGLBuffer>
-#include <QtOpenGL/QOpenGLVertexArrayObject>
-#include <QtOpenGL/QOpenGLShaderProgram>
+#include <QtWidgets/QRhiWidget>
 #include <QtGui/QMatrix4x4>
 #include <QtGui/QScreen>
 #include <QtGui/QKeyEvent>
 #include <QtGui/QMouseEvent>
 #include <QtGui/QWheelEvent>
 #include <QtGui/QResizeEvent>
-#include <QtCore/QTime>
 #include <QtCore/QFile>
 
 
@@ -23,7 +22,7 @@
 
 namespace Capture3
 {
-	class RenderComponent : public QOpenGLWidget
+	class RenderComponent : public QRhiWidget
 	{
 		Q_OBJECT
 
@@ -33,11 +32,11 @@ namespace Capture3
 				const unsigned int height
 			);
 
-			virtual ~RenderComponent();
+			~RenderComponent() override;
 
-			virtual int heightForWidth(int width) const;
+			int heightForWidth(int width) const override;
 
-			virtual QSize sizeHint() const;
+			QSize sizeHint() const override;
 
 			void setData(
 				const std::vector<float> &positions,
@@ -57,36 +56,47 @@ namespace Capture3
 			void reset();
 
 		protected:
-			virtual void initializeGL();
+			// Note: The widget is rendered with the Qt Rendering Hardware Interface (RHI),
+			// this uses the native graphics API of the platform (Metal on macOS).
+			void initialize(QRhiCommandBuffer *commandBuffer) override;
 
-			virtual void resizeGL(int width, int height);
+			void render(QRhiCommandBuffer *commandBuffer) override;
 
-			virtual void paintGL();
+			void releaseResources() override;
 
-			virtual void mousePressEvent(QMouseEvent *event);
+			void mousePressEvent(QMouseEvent *event) override;
 
-			virtual void mouseReleaseEvent(QMouseEvent *event);
+			void mouseReleaseEvent(QMouseEvent *event) override;
 
-			virtual void mouseMoveEvent(QMouseEvent *event);
+			void mouseMoveEvent(QMouseEvent *event) override;
 
-			virtual void wheelEvent(QWheelEvent *event);
+			void wheelEvent(QWheelEvent *event) override;
 
 		private:
-			void createBuffers();
+			// Size of the uniform buffer: matrix (16 floats) + point size (1 float), aligned to 16 bytes
+			static const quint32 UNIFORM_SIZE = 80;
+
+			static QByteArray readBytes(const QString &path);
+
+			QRhiGraphicsPipeline *createPipeline(const QRhiGraphicsPipeline::Topology topology, const QShader &vertexShader, const QShader &fragmentShader);
 
 			void updateCamera();
 
-			QOpenGLShaderProgram program;
-			QOpenGLShader *vertextShader;
-			QOpenGLShader *fragmentShader;
-			QFile vertextShaderFile;
-			QFile fragmentShaderFile;
+			QRhi *renderInterface;
+			int renderSampleCount;
+			std::unique_ptr<QRhiBuffer> bufferPositions;
+			std::unique_ptr<QRhiBuffer> bufferColors;
+			std::unique_ptr<QRhiBuffer> bufferUniforms;
+			std::unique_ptr<QRhiShaderResourceBindings> bindings;
+			std::unique_ptr<QRhiGraphicsPipeline> pipelinePoints;
+			std::unique_ptr<QRhiGraphicsPipeline> pipelineLines;
+			std::unique_ptr<QRhiGraphicsPipeline> pipelineTriangles;
 			QMatrix4x4 cameraMatrix;
 			QMatrix4x4 worldMatrix;
 			QMatrix4x4 projectionMatrix;
 			QMatrix4x4 matrix;
-			const float *dataPositions;
-			const float *dataColors;
+			std::vector<float> dataPositions;
+			std::vector<float> dataColors;
 			unsigned int dataCount;
 			unsigned int dataCountPoints;
 			unsigned int dataCountLines;
@@ -94,14 +104,8 @@ namespace Capture3
 			unsigned int dataOffsetPoints;
 			unsigned int dataOffsetLines;
 			unsigned int dataOffsetTriangles;
-			QOpenGLVertexArrayObject vao;
-			QOpenGLBuffer vboPositions;
-			QOpenGLBuffer vboColors;
 			const float background;
 			bool invalidated;
-			int attrPosition;
-			int attrColor;
-			int attrMatrix;
 			double cameraAlpha;
 			double cameraBeta;
 			double cameraRadius;
@@ -109,8 +113,6 @@ namespace Capture3
 			double cameraY;
 			double cameraZ;
 			const double ratio;
-			int viewportWidth;
-			int viewportHeight;
 			bool mouseLeftDown;
 			bool mouseRightDown;
 			int mousePosX;

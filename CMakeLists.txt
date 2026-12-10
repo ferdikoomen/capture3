@@ -42,7 +42,10 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets Sql)
+# Note: The Qt Rendering Hardware Interface (used for the 3D graphs) is part of the private
+# Gui module, its API can change between Qt versions, so rebuild the project after a Qt update.
+set(QT_NO_PRIVATE_MODULE_WARNING ON)
+find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui GuiPrivate Widgets Sql ShaderTools)
 qt_standard_project_setup()
 
 
@@ -84,8 +87,23 @@ qt_add_executable(${PROJECT_NAME} MACOSX_BUNDLE
         ${MACOSX_APP_ICON}
         ${TEST_FILE}
         )
-target_compile_definitions(${PROJECT_NAME} PRIVATE GL_SILENCE_DEPRECATION) # Apple deprecated all of OpenGL
 target_link_options(${PROJECT_NAME} PRIVATE -Wl,-no_warn_duplicate_libraries)
+
+
+#
+# SHADERS
+# The 3D graphs are rendered with the Qt Rendering Hardware Interface (RHI), that uses the
+# native graphics API of the platform (Metal on macOS). The shaders are compiled for these
+# APIs when we build the application and are added to the resources (:/shaders/*.qsb).
+#
+qt_add_shaders(${PROJECT_NAME} "shaders"
+        PREFIX "/shaders"
+        BASE "resources/shaders"
+        FILES
+        "resources/shaders/simple.vert"
+        "resources/shaders/points.vert"
+        "resources/shaders/simple.frag"
+        )
 
 
 #
@@ -95,8 +113,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
         Qt6::Core
         Qt6::Gui
         Qt6::Widgets
-        Qt6::OpenGL
-        Qt6::OpenGLWidgets
+        Qt6::GuiPrivate
         Qt6::Sql
         ${OpenCV_LIBS}
         OpenMP::OpenMP_CXX
@@ -127,11 +144,42 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 # all the Qt frameworks, Qt plugins and Homebrew libraries.
 #
 install(TARGETS ${PROJECT_NAME} BUNDLE DESTINATION .)
+
+
+#
+# INSTALL CAMERA DRIVERS
+# The gphoto2 library loads the camera drivers (camlibs) and port drivers (iolibs)
+# when the application is running, so macdeployqt does not know about them. We copy
+# them into the bundle and tell macdeployqt to also bundle their dependencies.
+# See main.cpp for the code that tells gphoto2 where to find these drivers.
+#
+pkg_get_variable(GPHOTO2_CAMLIBS_DIR libgphoto2 driverdir)
+pkg_get_variable(GPHOTO2_IOLIBS_DIR libgphoto2_port driverdir)
+file(GLOB GPHOTO2_CAMLIBS "${GPHOTO2_CAMLIBS_DIR}/*.so")
+file(GLOB GPHOTO2_IOLIBS "${GPHOTO2_IOLIBS_DIR}/*.so")
+set(GPHOTO2_CAMLIBS_BUNDLE "${PROJECT_NAME}.app/Contents/PlugIns/gphoto2/camlibs")
+set(GPHOTO2_IOLIBS_BUNDLE "${PROJECT_NAME}.app/Contents/PlugIns/gphoto2/iolibs")
+install(FILES ${GPHOTO2_CAMLIBS} DESTINATION "${GPHOTO2_CAMLIBS_BUNDLE}")
+install(FILES ${GPHOTO2_IOLIBS} DESTINATION "${GPHOTO2_IOLIBS_BUNDLE}")
+set(DEPLOY_OPTIONS "-libpath=${HOMEBREW_PREFIX}/lib")
+foreach (DRIVER ${GPHOTO2_CAMLIBS})
+    get_filename_component(DRIVER_NAME "${DRIVER}" NAME)
+    list(APPEND DEPLOY_OPTIONS "-executable=${GPHOTO2_CAMLIBS_BUNDLE}/${DRIVER_NAME}")
+endforeach ()
+foreach (DRIVER ${GPHOTO2_IOLIBS})
+    get_filename_component(DRIVER_NAME "${DRIVER}" NAME)
+    list(APPEND DEPLOY_OPTIONS "-executable=${GPHOTO2_IOLIBS_BUNDLE}/${DRIVER_NAME}")
+endforeach ()
+
+
+#
+# DEPLOY BUNDLE
+#
 qt_generate_deploy_app_script(
         TARGET ${PROJECT_NAME}
         OUTPUT_SCRIPT DEPLOY_SCRIPT
         NO_UNSUPPORTED_PLATFORM_ERROR
-        DEPLOY_TOOL_OPTIONS "-libpath=${HOMEBREW_PREFIX}/lib"
+        DEPLOY_TOOL_OPTIONS ${DEPLOY_OPTIONS}
 )
 install(SCRIPT ${DEPLOY_SCRIPT})
 
