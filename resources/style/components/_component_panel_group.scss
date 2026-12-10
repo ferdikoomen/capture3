@@ -1,3 +1,6 @@
+@use "../variables/colors" as *;
+
+
 Capture3--PanelGroupComponent {
 	background-color: $color-panel-group-background;
 }

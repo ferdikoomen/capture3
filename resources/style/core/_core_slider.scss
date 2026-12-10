@@ -1,3 +1,6 @@
+@use "../variables/colors" as *;
+
+
 Capture3--PanelTabComponent QSlider::groove:horizontal {
 	height: 4px;
 	margin: 0px;

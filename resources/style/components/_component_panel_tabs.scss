@@ -1,3 +1,6 @@
+@use "../variables/colors" as *;
+
+
 Capture3--PanelTabsComponent {
 	border: 1px solid $color-tab-border;
 	background-color: $color-tab-normal-background;

@@ -166,14 +166,16 @@ namespace Capture3
 	void RenderComponent::initializeGL()
 	{
 		// Create shaders
-		vertextShaderFile.open(QFile::ReadOnly);
-		fragmentShaderFile.open(QFile::ReadOnly);
 		vertextShader = new QOpenGLShader(QOpenGLShader::Vertex);
 		fragmentShader = new QOpenGLShader(QOpenGLShader::Fragment);
-		vertextShader->compileSourceCode(vertextShaderFile.readAll());
-		fragmentShader->compileSourceCode(fragmentShaderFile.readAll());
-		vertextShaderFile.close();
-		fragmentShaderFile.close();
+		if (vertextShaderFile.open(QFile::ReadOnly)) {
+			vertextShader->compileSourceCode(vertextShaderFile.readAll());
+			vertextShaderFile.close();
+		}
+		if (fragmentShaderFile.open(QFile::ReadOnly)) {
+			fragmentShader->compileSourceCode(fragmentShaderFile.readAll());
+			fragmentShaderFile.close();
+		}
 
 		// Create shader program
 		program.addShader(vertextShader);

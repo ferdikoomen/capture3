@@ -153,17 +153,19 @@ namespace Capture3
 							char *fileName = strdup(filePath->name);
 
 							// Download file and delete from camera
+							// (the file stays on the camera when we cannot write the output file)
 							QFile output(path);
-							output.open(QIODevice::WriteOnly);
-							CameraFile *file;
-							gp_file_new_from_fd(&file, output.handle());
-							gp_camera_file_get(camera, fileFolder, fileName, GP_FILE_TYPE_NORMAL, file, context);
-							gp_camera_file_delete(camera, fileFolder, fileName, context);
-							gp_file_free(file);
-							output.close();
+							if (output.open(QIODevice::WriteOnly)) {
+								CameraFile *file;
+								gp_file_new_from_fd(&file, output.handle());
+								gp_camera_file_get(camera, fileFolder, fileName, GP_FILE_TYPE_NORMAL, file, context);
+								gp_camera_file_delete(camera, fileFolder, fileName, context);
+								gp_file_free(file);
+								output.close();
 
-							// Done!
-							success = true;
+								// Done!
+								success = true;
+							}
 						}
 
 						// Capture is done (does not mean we have a file)

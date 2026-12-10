@@ -84,7 +84,8 @@ qt_add_executable(${PROJECT_NAME} MACOSX_BUNDLE
         ${MACOSX_APP_ICON}
         ${TEST_FILE}
         )
-target_compile_options(${PROJECT_NAME} PRIVATE -Wno-deprecated-declarations)
+target_compile_definitions(${PROJECT_NAME} PRIVATE GL_SILENCE_DEPRECATION) # Apple deprecated all of OpenGL
+target_link_options(${PROJECT_NAME} PRIVATE -Wl,-no_warn_duplicate_libraries)
 
 
 #
