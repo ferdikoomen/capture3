@@ -24,6 +24,9 @@ namespace Capture3
 			unsigned int settingShots;
 			unsigned int settingRange;
 			unsigned int settingStep;
+			double exifAperture;
+			double exifShutterSpeed;
+			double exifIso;
 
 		private:
 

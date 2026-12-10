@@ -14,7 +14,11 @@ namespace Capture3
 		outputWidth(CAMERA_RAW_WIDTH),
 		outputHeight(CAMERA_RAW_HEIGHT),
 		outputArea(outputWidth * outputHeight),
-		outputSize(outputWidth, outputHeight)
+		outputSize(outputWidth, outputHeight),
+		hasExif(false),
+		exifAperture(0),
+		exifShutterSpeed(0),
+		exifIso(0)
 	{
 		//
 	}
@@ -48,6 +52,18 @@ namespace Capture3
 	}
 
 
+	Image *RawProcessor::processFile(const QString &filePath)
+	{
+		const QFileInfo fileInfo(filePath);
+		add(0, 0, 0, new RawFile(fileInfo, nullptr, nullptr, nullptr));
+		Image *image = process(0, 0);
+		if (image != nullptr) {
+			image->getMeta().fileName = fileInfo.completeBaseName();
+		}
+		return image;
+	}
+
+
 	Image *RawProcessor::process(
 		const unsigned int mergeShots,
 		const unsigned int mergeRange
@@ -59,6 +75,12 @@ namespace Capture3
 		outputArea = outputWidth * outputHeight;
 		outputSize.width = outputWidth;
 		outputSize.height = outputHeight;
+
+		// Reset EXIF data
+		hasExif = false;
+		exifAperture = 0;
+		exifShutterSpeed = 0;
+		exifIso = 0;
 
 		// Final images
 		std::vector<cv::Mat> images;
@@ -91,6 +113,14 @@ namespace Capture3
 					if (file != nullptr &&
 						processor.open_file(QFile::encodeName(file->getFilePath()).constData()) == LIBRAW_SUCCESS &&
 						processor.unpack() == LIBRAW_SUCCESS) {
+
+						// Store EXIF data of the first file that we can open
+						if (!hasExif) {
+							hasExif = true;
+							exifAperture = processor.imgdata.other.aperture;
+							exifShutterSpeed = processor.imgdata.other.shutter;
+							exifIso = processor.imgdata.other.iso_speed;
+						}
 
 						// Fetch image information
 						const unsigned short *raw = processor.imgdata.rawdata.raw_image;
@@ -612,12 +642,20 @@ namespace Capture3
 	 **************************************************/
 	Image *RawProcessor::stackImages(std::vector<cv::Mat> &images)
 	{
+		// Fetch image count
+		const auto count = (unsigned int) images.size();
+
+		// Nothing to stack (no file could be used)
+		if (count == 0) {
+			return nullptr;
+		}
+
 		// Create new output image
 		auto *output = new Image(outputWidth, outputHeight);
 		double *outputData = output->getRGB().getData();
-
-		// Fetch image count
-		const auto count = (unsigned int) images.size();
+		output->getMeta().exifAperture = exifAperture;
+		output->getMeta().exifShutterSpeed = exifShutterSpeed;
+		output->getMeta().exifIso = exifIso;
 
 		// First merge all images into one blended background
 		for (unsigned int i = 0; i < count; i++) {

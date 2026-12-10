@@ -16,6 +16,7 @@
 #include <QtCore/QString>
 #include <QtCore/QHash>
 #include <QtCore/QFile>
+#include <QtCore/QFileInfo>
 
 
 #include "RawFile.h"
@@ -53,6 +54,11 @@ namespace Capture3
 				const unsigned int mergeRange
 			);
 
+			// Process a single file, returns nullptr when the file
+			// cannot be opened or is not usable. The caller owns the image.
+
+			Image *processFile(const QString &filePath);
+
 		private:
 			void openImages(
 				std::vector<cv::Mat> &images,
@@ -72,6 +78,10 @@ namespace Capture3
 			unsigned int outputHeight;
 			unsigned int outputArea;
 			cv::Size outputSize;
+			bool hasExif;
+			double exifAperture;
+			double exifShutterSpeed;
+			double exifIso;
 	};
 }
 

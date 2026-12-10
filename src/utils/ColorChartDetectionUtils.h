@@ -23,8 +23,9 @@ namespace Capture3
 
 	static ColorChart *detectColorChart(const Image *image)
 	{
-		// Create profile
+		// Create chart, this is deleted again when no chart is found
 		auto *chart = new ColorChart();
+		bool found = false;
 		const std::vector<ColorChartPatch *> &patches = chart->getPatches();
 
 
@@ -70,6 +71,13 @@ namespace Capture3
 			valueMaxR = colorR > valueMaxR ? colorR : valueMaxR;
 			valueMaxG = colorG > valueMaxG ? colorG : valueMaxG;
 			valueMaxB = colorB > valueMaxB ? colorB : valueMaxB;
+		}
+
+
+		// A flat image cannot contain a color chart
+		if (!(valueMaxR > valueMinR) || !(valueMaxG > valueMinG) || !(valueMaxB > valueMinB)) {
+			delete chart;
+			return nullptr;
 		}
 
 
@@ -309,10 +317,16 @@ namespace Capture3
 							);
 						}
 					}
+					found = true;
 				}
 			}
 		}
 
+		// Without a successful read of the patches the chart holds no data
+		if (!found) {
+			delete chart;
+			return nullptr;
+		}
 		return chart;
 	}
 

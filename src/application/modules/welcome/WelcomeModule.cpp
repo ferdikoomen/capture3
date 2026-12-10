@@ -91,9 +91,18 @@ namespace Capture3
 		}
 		image->convertRGB();
 
-		// Detect color chart and create color profile
-		auto chartReference = std::make_unique<ColorChart>();
+		// Detect color chart, when there is none we just show the image
 		std::unique_ptr<ColorChart> chartDetected(detectColorChart(image));
+		if (chartDetected == nullptr) {
+			image->gammaCorrection();
+			engine.getProject().add(image);
+			thumbnailsPanel.getThumbnails().add(image);
+			showImage(image);
+			return;
+		}
+
+		// Create color profile
+		auto chartReference = std::make_unique<ColorChart>();
 		auto profile = std::make_unique<ColorProfile>(chartReference.get(), chartDetected.get());
 		auto balance = std::make_unique<WhiteBalance>(chartReference.get(), chartDetected.get());
 
