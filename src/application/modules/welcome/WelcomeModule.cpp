@@ -1,6 +1,15 @@
 #include "WelcomeModule.h"
 
 
+#include <QtCore/QDateTime>
+#include <QtCore/QStringList>
+#include <QtWidgets/QFileDialog>
+
+
+#include "../../../utils/ColorCorrectionMessageUtils.h"
+#include "../../../utils/ColorCorrectionSolverUtils.h"
+
+
 namespace Capture3
 {
 
@@ -14,7 +23,10 @@ namespace Capture3
 		dynamicRangePanel(),
 		profileCurvesPanel(),
 		profileResultPanel(),
-		patchesPanel()
+		patchesPanel(),
+		cameraRGB(),
+		currentImage(nullptr),
+		currentImageHasChart(false)
 	{
 		// Add items
 		addWidget(&cameraPanel);
@@ -22,14 +34,26 @@ namespace Capture3
 		addWidget(&imagePanel);
 		addWidget(&imageDataPanel);
 		// addWidget(&dynamicRangePanel);
-		// addWidget(&profileResultPanel);
+		addWidget(&profileResultPanel);
 		addWidget(&profileCurvesPanel);
 		addWidget(&patchesPanel);
+
+		// Load the saved correction, a file that cannot be read is ignored (never applied)
+		auto saved = std::make_unique<ColorCorrection>();
+		QString error;
+		if (saved->load(ColorCorrection::defaultFilePath(), error)) {
+			colorCorrection = std::move(saved);
+			profileResultPanel.getColorCorrection().show(*colorCorrection);
+		} else if (!error.isEmpty()) {
+			profileResultPanel.getColorCorrection().setMessages(QStringList() << "Saved correction ignored: " + error);
+		}
 
 		QObject::connect(&thumbnailsPanel.getThumbnails(), &ThumbnailsComponent::onSelectClicked, this, &WelcomeModule::showImage);
 		QObject::connect(&thumbnailsPanel.getThumbnails(), &ThumbnailsComponent::onRemoveClicked, this, &WelcomeModule::removeImage);
 		QObject::connect(&thumbnailsPanel.getThumbnails(), &ThumbnailsComponent::onExportClicked, this, &WelcomeModule::exportImage);
 		QObject::connect(&cameraPanel.getCameraControl().getButton(), &QPushButton::clicked, this, &WelcomeModule::capture);
+		QObject::connect(&cameraPanel.getCameraControl().getButtonOpen(), &QPushButton::clicked, this, &WelcomeModule::open);
+		QObject::connect(&profileResultPanel.getColorCorrection(), &ColorCorrectionComponent::onStagesChanged, this, &WelcomeModule::applyStages);
 	}
 
 
@@ -37,6 +61,8 @@ namespace Capture3
 	{
 		QObject::disconnect(&thumbnailsPanel.getThumbnails(), nullptr, this, nullptr);
 		QObject::disconnect(&cameraPanel.getCameraControl().getButton(), nullptr, this, nullptr);
+		QObject::disconnect(&cameraPanel.getCameraControl().getButtonOpen(), nullptr, this, nullptr);
+		QObject::disconnect(&profileResultPanel.getColorCorrection(), nullptr, this, nullptr);
 	}
 
 
@@ -52,6 +78,13 @@ namespace Capture3
 
 	void WelcomeModule::removeImage(const Image *image)
 	{
+		// The stages can no longer be re-applied to a removed image
+		if (image == currentImage) {
+			currentImage = nullptr;
+			currentImageHasChart = false;
+			cameraRGB.release();
+		}
+
 		// Remove image from interface
 		thumbnailsPanel.getThumbnails().remove(image);
 		imagePanel.getImageViewer().reset();
@@ -74,7 +107,7 @@ namespace Capture3
 	void WelcomeModule::capture()
 	{
 		// Capture / load background image
-		Image *image = engine.getCamera().capture(
+		process(engine.getCamera().capture(
 			cameraPanel.getCameraControl().getIndexAperture(),
 			cameraPanel.getCameraControl().getIndexShutterSpeed(),
 			cameraPanel.getCameraControl().getIndexIso(),
@@ -85,57 +118,152 @@ namespace Capture3
 			cameraPanel.getCameraControl().getIndexMergeRange(),
 			cameraPanel.getCameraControl().getFocusNear(),
 			cameraPanel.getCameraControl().getFocusFar()
-		);
+		));
+	}
+
+
+	void WelcomeModule::open()
+	{
+		// Pick one raw file and process it as a single shot (no camera needed)
+		const QString filePath = QFileDialog::getOpenFileName(this, "Open raw file", QString(), "Raw files (*.nef *.NEF)");
+		if (filePath.isEmpty()) {
+			return;
+		}
+		process(engine.getCamera().open(filePath));
+	}
+
+
+	void WelcomeModule::process(Image *image)
+	{
+		ColorCorrectionComponent &result = profileResultPanel.getColorCorrection();
 		if (image == nullptr) {
+			result.setMessages(QStringList() << "Could not read the raw file");
 			return;
 		}
+
+		// Keep the linear camera RGB, so the stages can be re-applied when a switch changes
+		cameraRGB = image->getRGB().getMat().clone();
+		currentImage = image;
+		currentImageHasChart = false;
+
+		// Detect color chart
+		QStringList messages;
 		image->convertRGB();
-
-		// Detect color chart, when there is none we just show the image
 		std::unique_ptr<ColorChart> chartDetected(detectColorChart(image));
-		if (chartDetected == nullptr) {
-			image->gammaCorrection();
-			engine.getProject().add(image);
-			thumbnailsPanel.getThumbnails().add(image);
-			showImage(image);
-			return;
+		std::unique_ptr<ColorChart> chartReference;
+
+		// Solve a correction from the chart, an accepted one becomes the active correction and is saved
+		if (chartDetected != nullptr) {
+			chartReference = std::make_unique<ColorChart>();
+			const ColorCorrectionResult solved = solveColorCorrection(*chartReference, *chartDetected);
+			if (solved.accepted) {
+				auto correction = std::make_unique<ColorCorrection>(solved.correction);
+				correction->sourceFileName = image->getMeta().fileName;
+				correction->created = QDateTime::currentDateTime().toString(Qt::ISODate);
+				correction->sourceAperture = image->getMeta().exifAperture;
+				correction->sourceShutterSpeed = image->getMeta().exifShutterSpeed;
+				correction->sourceIso = image->getMeta().exifIso;
+				if (!correction->save(ColorCorrection::defaultFilePath())) {
+					messages << "Could not save the correction to " + ColorCorrection::defaultFilePath();
+				}
+				colorCorrection = std::move(correction);
+				currentImageHasChart = true;
+			} else {
+				messages << "A chart-like shape was found and rejected: " + solved.message;
+				chartDetected.reset();
+				chartReference.reset();
+			}
 		}
 
-		// Create color profile
-		auto chartReference = std::make_unique<ColorChart>();
-		auto profile = std::make_unique<ColorProfile>(chartReference.get(), chartDetected.get());
-		auto balance = std::make_unique<WhiteBalance>(chartReference.get(), chartDetected.get());
-
-		// Display the color chart image with gamma correction
-		image->gammaCorrection();
-
-		// Generate previews of the color charts
-		Image *previewReference = generatePreview(chartReference.get());
-		Image *previewDetected = generatePreview(chartDetected.get());
+		// Apply the active correction with the current switches, or show the image uncorrected
+		if (colorCorrection == nullptr) {
+			messages << "No chart found and no saved correction — image shown uncorrected";
+			image->gammaCorrection();
+			result.reset();
+		} else {
+			result.show(*colorCorrection);
+			colorCorrection->apply(cameraRGB, *image, result.useMatrix(), result.useToneCurve());
+			messages << colorCorrectionMessages(
+				*colorCorrection,
+				currentImageHasChart,
+				image->getMeta().exifAperture,
+				image->getMeta().exifShutterSpeed,
+				image->getMeta().exifIso
+			);
+		}
+		result.setMessages(messages);
 
 		// Store images in project, the project is now the owner of these
 		// images and will delete them when they are removed (or on exit).
 		engine.getProject().add(image);
+		thumbnailsPanel.getThumbnails().add(image);
+
+		// Without an accepted chart in this image the chart panels keep their previous content
+		if (!currentImageHasChart) {
+			showImage(image);
+			return;
+		}
+
+		// Show the corrected chart against the reference, and the white balanced chart with the
+		// solved matrix in the matrix tab (the sliders can be moved, that does not change the correction)
+		std::unique_ptr<ColorChart> chartBalanced(colorCorrection->createChart(*chartDetected, false, false));
+		double matrixRGB[9];
+		colorCorrection->getMatrixRGB(matrixRGB);
+		showCorrectedChart(chartReference.get(), chartDetected.get());
+		profileResultPanel.getColorProfileMatrix().show(chartReference.get(), chartBalanced.get());
+		profileResultPanel.getColorProfileMatrix().setMatrix(matrixRGB);
+
+		// Generate previews of the color charts
+		Image *previewReference = generatePreview(chartReference.get());
+		Image *previewCorrected = generatePreview(colorChartCorrected.get());
 		engine.getProject().add(previewReference);
-		engine.getProject().add(previewDetected);
+		engine.getProject().add(previewCorrected);
+		thumbnailsPanel.getThumbnails().add(previewReference);
+		thumbnailsPanel.getThumbnails().add(previewCorrected);
+		showImage(image);
+
+		// Replace (and delete) the charts of the previous capture. At this point all components show
+		// the new results, and the objects that referenced the old charts were replaced in showCorrectedChart.
+		colorChartBalanced = std::move(chartBalanced);
+		colorChartDetected = std::move(chartDetected);
+		colorChartReference = std::move(chartReference);
+	}
+
+
+	void WelcomeModule::applyStages()
+	{
+		if (currentImage == nullptr || colorCorrection == nullptr) {
+			return;
+		}
+
+		// Re-apply to the kept camera RGB, nothing is solved again
+		ColorCorrectionComponent &result = profileResultPanel.getColorCorrection();
+		colorCorrection->apply(cameraRGB, *currentImage, result.useMatrix(), result.useToneCurve());
+		if (currentImageHasChart) {
+			showCorrectedChart(colorChartReference.get(), colorChartDetected.get());
+		}
+		showImage(currentImage);
+	}
+
+
+	void WelcomeModule::showCorrectedChart(const ColorChart *reference, const ColorChart *detected)
+	{
+		ColorCorrectionComponent &result = profileResultPanel.getColorCorrection();
+		std::unique_ptr<ColorChart> chartCorrected(colorCorrection->createChart(*detected, result.useMatrix(), result.useToneCurve()));
+		auto profile = std::make_unique<ColorProfile>(reference, chartCorrected.get());
+		auto balance = std::make_unique<WhiteBalance>(reference, chartCorrected.get());
 
 		// Show!
-		thumbnailsPanel.getThumbnails().add(image);
-		thumbnailsPanel.getThumbnails().add(previewReference);
-		thumbnailsPanel.getThumbnails().add(previewDetected);
 		patchesPanel.getColorChart().show(profile.get());
 		profileCurvesPanel.getColorProfileCurves().show(profile.get());
 		profileCurvesPanel.getWhiteBalanceCurves().show(balance.get());
-		profileResultPanel.getColorProfileGraph().show(chartReference.get(), chartDetected.get());
-		profileResultPanel.getColorProfileMatrix().show(chartReference.get(), chartDetected.get());
-		showImage(image);
+		profileResultPanel.getColorProfileGraph().show(reference, chartCorrected.get());
 
-		// Replace (and delete) the results of the previous capture. At this point all components show
-		// the new results. The color charts are replaced last, since the other objects reference them.
+		// Replace (and delete) the previous results. The corrected chart is replaced last,
+		// since the color profile and white balance reference it.
 		whiteBalance = std::move(balance);
 		colorProfile = std::move(profile);
-		colorChartDetected = std::move(chartDetected);
-		colorChartReference = std::move(chartReference);
+		colorChartCorrected = std::move(chartCorrected);
 	}
 
 }

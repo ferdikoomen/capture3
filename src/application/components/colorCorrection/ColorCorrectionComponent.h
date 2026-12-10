@@ -25,9 +25,10 @@ namespace Capture3
 			virtual ~ColorCorrectionComponent();
 
 			// Shows gains, exposure, matrix, report and source line, and enables the switches
+			// (their checked state is kept, so the user's choice survives a new correction)
 			void show(const ColorCorrection &correction);
 
-			// "No correction" state, switches disabled
+			// "No correction" state, switches disabled (their checked state is kept)
 			void reset();
 
 			// Warnings and status lines, replaces the previous ones

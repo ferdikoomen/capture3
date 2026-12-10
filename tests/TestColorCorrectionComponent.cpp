@@ -83,7 +83,35 @@ namespace Capture3
 		component.reset();
 		component.show(ColorCorrection());
 		QCOMPARE(spy.count(), 0);
-		QVERIFY(component.useMatrix() && component.useToneCurve());
+	}
+
+
+	void TestColorCorrectionComponent::showKeepsSwitchState()
+	{
+		ColorCorrectionComponent component;
+		component.show(ColorCorrection());
+		QCheckBox *matrix = findCheckBox(component, "Matrix");
+		QCheckBox *tone = findCheckBox(component, "Tone curve");
+		QVERIFY(matrix != nullptr && tone != nullptr);
+
+		// Tone curve off: a new correction keeps it off
+		tone->click();
+		component.show(ColorCorrection());
+		QVERIFY(component.useMatrix() && !component.useToneCurve());
+		QVERIFY(matrix->isEnabled() && tone->isEnabled());
+
+		// Matrix off: kept through reset and show, and the tone curve stays disabled
+		matrix->click();
+		component.reset();
+		QVERIFY(!matrix->isEnabled() && !tone->isEnabled());
+		component.show(ColorCorrection());
+		QVERIFY(!component.useMatrix() && !component.useToneCurve());
+		QVERIFY(matrix->isEnabled());
+		QVERIFY(!tone->isEnabled());
+
+		// Matrix back on: the tone curve is selectable again
+		matrix->click();
+		QVERIFY(tone->isEnabled());
 	}
 
 
@@ -179,5 +207,8 @@ namespace Capture3
 		QCOMPARE(component.getButtonOpen().text(), QString("Open raw file"));
 		QCOMPARE(component.getButton().text(), QString("Capture"));
 		QVERIFY(&component.getButtonOpen() != &component.getButton());
+
+		// No camera is connected here, opening a file does not need one
+		QVERIFY(component.getButtonOpen().isEnabled());
 	}
 }

@@ -20,6 +20,8 @@ namespace Capture3
 			void missingFileReturnsNull();
 
 			void nonRawFileReturnsNull();
+
+			void cameraOpensFileWithoutConnection();
 	};
 }
 

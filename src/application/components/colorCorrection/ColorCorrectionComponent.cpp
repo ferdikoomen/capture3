@@ -104,6 +104,10 @@ namespace Capture3
 		addWidget(&groupReport);
 		addWidget(&groupMessages);
 
+		// Both stages on until the user switches them off
+		checkboxMatrix.setChecked(true);
+		checkboxToneCurve.setChecked(true);
+
 		// Connect signals
 		QObject::connect(&checkboxMatrix, &QCheckBox::toggled, this, &ColorCorrectionComponent::onMatrixToggled);
 		QObject::connect(&checkboxToneCurve, &QCheckBox::toggled, this, &ColorCorrectionComponent::onToneCurveToggled);
@@ -156,7 +160,7 @@ namespace Capture3
 		}
 		labelSource.setText(source);
 
-		// Enable switches without notifying: nothing changed for the user
+		// Enable the switches, keeping the user's choice
 		updateSwitches(true);
 	}
 
@@ -216,12 +220,9 @@ namespace Capture3
 
 	void ColorCorrectionComponent::updateSwitches(const bool enabled)
 	{
-		// Back to the defaults, both on
-		const QSignalBlocker blockerMatrix(&checkboxMatrix);
-		const QSignalBlocker blockerToneCurve(&checkboxToneCurve);
-		checkboxMatrix.setChecked(true);
-		checkboxToneCurve.setChecked(true);
+		// Only the enabled state changes, the checked state is the user's. The tone curve
+		// stays disabled while the matrix is off.
 		checkboxMatrix.setEnabled(enabled);
-		checkboxToneCurve.setEnabled(enabled);
+		checkboxToneCurve.setEnabled(enabled && checkboxMatrix.isChecked());
 	}
 }

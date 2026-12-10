@@ -58,7 +58,7 @@ namespace Capture3
 		add(0, 0, 0, new RawFile(fileInfo, nullptr, nullptr, nullptr));
 		Image *image = process(0, 0);
 		if (image != nullptr) {
-			image->getMeta().fileName = fileInfo.completeBaseName();
+			image->getMeta().fileName = fileInfo.fileName();
 		}
 		return image;
 	}

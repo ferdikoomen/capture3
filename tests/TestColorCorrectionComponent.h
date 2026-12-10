@@ -19,6 +19,8 @@ namespace Capture3
 
 			void showAndResetDoNotFireStagesChanged();
 
+			void showKeepsSwitchState();
+
 			void resetDisablesSwitches();
 
 			void showFillsExposureAndGains();

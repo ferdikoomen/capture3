@@ -55,6 +55,10 @@ namespace Capture3
 				const int focusFar
 			);
 
+			// Processes one raw file from disk as a single shot, without using the camera
+			// connection. Returns nullptr when the file cannot be read. The caller owns the image.
+			Image *open(const QString &filePath);
+
 			const CameraPreview &getPreview() const;
 
 			const QString getBatteryLevel() const;
