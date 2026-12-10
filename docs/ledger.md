@@ -71,3 +71,67 @@ format.
 whether a profile is tied to a camera and lens; rescaling for a changed
 exposure instead of only warning; flat-field correction for uneven lighting;
 export to ICC or DCP.
+
+## Flare carried from the chart photo into later photos
+
+Recorded: 2026-12-10
+Context: final review of the `color-correction` branch, measured on
+`resources/test/DSC_0001.NEF`
+
+**What was found.** On the test photo the grey patches carry an additive
+offset of about 0.7 % of full scale (about 2 % of chart white). The darkest
+neutral patch (E6) comes out of the matrix at about 3.2 times its reference
+luminance. The likely cause is veiling glare: 12 % of the frame is brighter
+than the chart's white. That is an inference; it has not been separated from
+a black-level error.
+
+**What the tone curve does about it.** The fitted curve is roughly
+`Y' = 1.09 · (Y − 0.0175)`, a flare subtraction expressed as a luminance
+curve. On this photo it lowers the mean lightness error of the grey patches
+from 2.46 to 0.62 and the fit's mean delta-E from 3.16 to 2.92. It makes 33
+of the 96 fit patches worse, mostly dark saturated ones, and raises the
+worst patch (B7) from 11.35 to 12.12.
+
+**The open question.** The saved correction applies the chart photo's flare
+to every later photo. An object against a dark background has less flare and
+gets the same subtraction, so its deep shadows are darkened. Below the
+darkest grey patch the curve is now a straight line to zero, which on this
+photo scales those shadows by about 0.28. The "Tone curve" switch is the
+escape hatch today.
+
+**Options.**
+
+1. Accept it and use the switch when shadows look too dark.
+2. Estimate an offset from the neutral patches and store it as its own
+   stage, applied before white balance, separate from the tone curve. This
+   changes the design (the matrix has no offset today).
+3. Shoot the chart with less bright surround, so there is less flare to
+   bake in.
+
+**Worth knowing.** With the tone curve off, white lands at L* 93.4 against a
+reference of 96.5 on this photo, so that view looks slightly dark.
+
+## Smaller follow-ups from the colour correction branch
+
+Recorded: 2026-12-10
+
+- **Overexposed chart frame.** The clip test (a channel at or above 0.98)
+  has never met a really clipped D3300 patch: the test photo peaks at 0.535.
+  It also tests the patch mean, so a partly clipped patch can stay in the
+  fit. One deliberately overexposed chart photo would settle both.
+- **Captured images have no file name.** Capture still loads the bundled
+  demo file and never sets a name, so a correction solved from a capture is
+  saved with the source "image". Opened files show their real name.
+- **Switches act on the latest image only.** Older images cannot be
+  re-switched, because only the latest capture's raw data is kept.
+- **Thumbnails are not refreshed** when a switch re-applies the correction.
+- **The flow in the Welcome module has no automated test** (chart accepted /
+  rejected / none, crossed with a saved correction present / absent). Only
+  its message wording is tested.
+- **Tone curve on a perfectly linear camera** adds up to 0.15 delta-E,
+  because the smoothed fit is not an exact straight line. A guard that keeps
+  the identity curve unless the neutral error improves would remove it.
+- **Unguarded dark slope in the tone curve.** Below the darkest grey patch
+  the curve uses `curve(Y_min) / Y_min`. If the fitted curve were zero or
+  negative at that point, the shadows would be floored to black again. It
+  does not happen on the test photo or the synthetic charts.
