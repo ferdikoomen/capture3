@@ -16,6 +16,10 @@ namespace Capture3
 
 	Curve::~Curve()
 	{
+		// Delete the items that are owned by this object
+		for (const auto *item : points) {
+			delete item;
+		}
 		points.clear();
 	}
 

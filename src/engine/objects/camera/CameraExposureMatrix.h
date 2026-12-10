@@ -22,6 +22,10 @@ namespace Capture3
 
 			virtual ~CameraExposureMatrix();
 
+			CameraExposureMatrix(const CameraExposureMatrix &) = delete;
+
+			CameraExposureMatrix &operator=(const CameraExposureMatrix &) = delete;
+
 			const CameraExposureMatrixItem *at(
 				const unsigned int x,
 				const unsigned int y,

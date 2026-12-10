@@ -19,9 +19,7 @@ namespace Capture3
 
 	ProfileCurvesPanel::~ProfileCurvesPanel()
 	{
-		colorProfileCurves.deleteLater();
-		whiteBalanceCurves.deleteLater();
-		tabs.deleteLater();
+		//
 	}
 
 

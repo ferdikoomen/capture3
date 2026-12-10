@@ -219,37 +219,6 @@ namespace Capture3
 		colors.clear();
 
 		// Cleanup
-		preview.deleteLater();
-		table.deleteLater();
-		sliderM11.deleteLater();
-		sliderM12.deleteLater();
-		sliderM13.deleteLater();
-		sliderM14.deleteLater();
-		sliderM21.deleteLater();
-		sliderM22.deleteLater();
-		sliderM23.deleteLater();
-		sliderM24.deleteLater();
-		sliderM31.deleteLater();
-		sliderM32.deleteLater();
-		sliderM33.deleteLater();
-		sliderM34.deleteLater();
-		fieldM11.deleteLater();
-		fieldM12.deleteLater();
-		fieldM13.deleteLater();
-		fieldM14.deleteLater();
-		fieldM21.deleteLater();
-		fieldM22.deleteLater();
-		fieldM23.deleteLater();
-		fieldM24.deleteLater();
-		fieldM31.deleteLater();
-		fieldM32.deleteLater();
-		fieldM33.deleteLater();
-		fieldM34.deleteLater();
-		groupPreview.deleteLater();
-		groupTable.deleteLater();
-		groupRow1.deleteLater();
-		groupRow2.deleteLater();
-		groupRow3.deleteLater();
 
 		// Clear reference
 		colorChartReference = nullptr;

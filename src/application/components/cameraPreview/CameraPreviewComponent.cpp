@@ -24,7 +24,5 @@ namespace Capture3
 	CameraPreviewComponent::~CameraPreviewComponent()
 	{
 		QObject::disconnect(&camera, nullptr, this, nullptr);
-		image.deleteLater();
-		labelBattery.deleteLater();
 	}
 }

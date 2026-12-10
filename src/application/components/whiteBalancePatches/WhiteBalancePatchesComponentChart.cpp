@@ -20,8 +20,7 @@ namespace Capture3
 
 	WhiteBalancePatchesComponentChart::~WhiteBalancePatchesComponentChart()
 	{
-		graphic.deleteLater();
-		table.deleteLater();
+		//
 	}
 
 }

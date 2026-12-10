@@ -37,14 +37,7 @@ namespace Capture3
 
 	Application::~Application()
 	{
-		window.deleteLater();
-		welcomeModule.deleteLater();
-		exposureModule.deleteLater();
-		ambientModule.deleteLater();
-		colorChartModule.deleteLater();
-		colorProfileModule.deleteLater();
-		captureModule.deleteLater();
-		exportModule.deleteLater();
+		//
 	}
 
 

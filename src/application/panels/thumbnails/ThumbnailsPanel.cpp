@@ -17,8 +17,7 @@ namespace Capture3
 
 	ThumbnailsPanel::~ThumbnailsPanel()
 	{
-		thumbnails.deleteLater();
-		tabs.deleteLater();
+		//
 	}
 
 

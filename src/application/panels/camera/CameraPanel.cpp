@@ -26,11 +26,7 @@ namespace Capture3
 
 	CameraPanel::~CameraPanel()
 	{
-		cameraPreview.deleteLater();
-		cameraSettings.deleteLater();
-		cameraControl.deleteLater();
-		tabs1.deleteLater();
-		tabs2.deleteLater();
+		//
 	}
 
 

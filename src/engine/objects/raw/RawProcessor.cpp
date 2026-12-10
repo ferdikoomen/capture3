@@ -43,8 +43,8 @@ namespace Capture3
 			files[indexFocus][indexExposure].resize(indexShot + 1);
 		}
 
-		// Store file
-		files[indexFocus][indexExposure][indexShot] = file;
+		// Store file (and delete any previous file in this slot)
+		files[indexFocus][indexExposure][indexShot].reset(file);
 	}
 
 
@@ -85,69 +85,78 @@ namespace Capture3
 				for (unsigned int indexShot = 0; indexShot < files[indexFocus][indexExposure].size(); indexShot++) {
 
 					// Fetch file
-					RawFile *file = files[indexFocus][indexExposure][indexShot];
+					const RawFile *file = files[indexFocus][indexExposure][indexShot].get();
 
 					// Open the RAW file
-					if (processor.open_file(file->getFilePath().toLatin1().constData()) == LIBRAW_SUCCESS) {
-						processor.unpack();
-
-						// Create new image
-						cv::Mat image(outputSize, CV_64FC3, cv::Scalar(0));
-						auto *imageData = (double *) image.data;
+					if (file != nullptr &&
+						processor.open_file(QFile::encodeName(file->getFilePath()).constData()) == LIBRAW_SUCCESS &&
+						processor.unpack() == LIBRAW_SUCCESS) {
 
 						// Fetch image information
 						const unsigned short *raw = processor.imgdata.rawdata.raw_image;
-						const unsigned int inputWidth = processor.imgdata.sizes.width;
-						const unsigned int inputHeight = processor.imgdata.sizes.height;
+						const unsigned int inputWidth = processor.imgdata.sizes.raw_width;
+						const unsigned int inputHeight = processor.imgdata.sizes.raw_height;
 						const unsigned int rangeMin = processor.imgdata.color.black;
 						const unsigned int rangeMax = processor.imgdata.color.maximum;
-						const unsigned int range = rangeMax - rangeMin;
 
-						#pragma omp parallel for schedule(static) collapse(2)
-						for (unsigned int y = 0; y < outputHeight; y++) {
-							for (unsigned int x = 0; x < outputWidth; x++) {
+						// We read two rows and two columns of the sensor for each output pixel, so we
+						// can only process files that contain bayer data and that are big enough.
+						if (raw != nullptr &&
+							rangeMax > rangeMin &&
+							inputWidth >= outputWidth * 2 &&
+							inputHeight >= outputHeight * 2) {
 
-								// Calculate position
-								const unsigned int col = x * 2;
-								const unsigned int row = y * 2;
+							// Create new image
+							cv::Mat image(outputSize, CV_64FC3, cv::Scalar(0));
+							auto *imageData = (double *) image.data;
+							const double range = rangeMax - rangeMin;
 
-								// Calculate Bayer positions:
-								// Row 1: [R, G]
-								// Row 2: [B, G]
-								const unsigned int indexR = (inputWidth * row) + col;
-								const unsigned int indexG1 = (inputWidth * row) + col + 1;
-								const unsigned int indexG2 = (inputWidth * (row + 1)) + col;
-								const unsigned int indexB = (inputWidth * (row + 1)) + col + 1;
+							#pragma omp parallel for schedule(static) collapse(2)
+							for (unsigned int y = 0; y < outputHeight; y++) {
+								for (unsigned int x = 0; x < outputWidth; x++) {
 
-								// Calculate output positions
-								const unsigned int index = (y * outputWidth + x) * 3;
+									// Calculate position
+									const unsigned int col = x * 2;
+									const unsigned int row = y * 2;
 
-								// Fetch colors
-								auto colorR = (double) raw[indexR];
-								auto colorG1 = (double) raw[indexG1];
-								auto colorG2 = (double) raw[indexG2];
-								auto colorB = (double) raw[indexB];
-								double colorG = (colorG1 + colorG2) / 2.0;
+									// Calculate Bayer positions:
+									// Row 1: [R, G]
+									// Row 2: [G, B]
+									const unsigned int indexR = (inputWidth * row) + col;
+									const unsigned int indexG1 = (inputWidth * row) + col + 1;
+									const unsigned int indexG2 = (inputWidth * (row + 1)) + col;
+									const unsigned int indexB = (inputWidth * (row + 1)) + col + 1;
 
-								// Map to 0-1 range
-								colorR = (colorR - rangeMin) / range;
-								colorG = (colorG - rangeMin) / range;
-								colorB = (colorB - rangeMin) / range;
+									// Calculate output positions
+									const unsigned int index = (y * outputWidth + x) * 3;
 
-								// Cap to 0-1 range
-								colorR = colorR < 0 ? 0 : colorR > 1 ? 1 : colorR;
-								colorG = colorG < 0 ? 0 : colorG > 1 ? 1 : colorG;
-								colorB = colorB < 0 ? 0 : colorB > 1 ? 1 : colorB;
+									// Fetch colors
+									auto colorR = (double) raw[indexR];
+									auto colorG1 = (double) raw[indexG1];
+									auto colorG2 = (double) raw[indexG2];
+									auto colorB = (double) raw[indexB];
+									double colorG = (colorG1 + colorG2) / 2.0;
 
-								// Store values
-								imageData[index + 0] = colorR;
-								imageData[index + 1] = colorG;
-								imageData[index + 2] = colorB;
+									// Map to 0-1 range
+									colorR = (colorR - rangeMin) / range;
+									colorG = (colorG - rangeMin) / range;
+									colorB = (colorB - rangeMin) / range;
+
+									// Cap to 0-1 range
+									colorR = colorR < 0 ? 0 : colorR > 1 ? 1 : colorR;
+									colorG = colorG < 0 ? 0 : colorG > 1 ? 1 : colorG;
+									colorB = colorB < 0 ? 0 : colorB > 1 ? 1 : colorB;
+
+									// Store values
+									imageData[index + 0] = colorR;
+									imageData[index + 1] = colorG;
+									imageData[index + 2] = colorB;
+								}
 							}
-						}
 
-						// Add image
-						imagesShots.push_back(image);
+							// Add image
+							imagesShots.push_back(image);
+						}
 					}
 
 					// Free image
@@ -176,7 +185,7 @@ namespace Capture3
 			}
 		}
 
-		// Cleanup
+		// Cleanup (this also deletes the files)
 		files.clear();
 	}
 
@@ -457,11 +466,6 @@ namespace Capture3
 
 				// Match information
 				unsigned int matchIndex = 0;
-				unsigned int matchStep = 0;
-				unsigned int matchWidth = outputWidth;
-				unsigned int matchHeight = outputHeight;
-				unsigned int matchX = 0;
-				unsigned int matchY = 0;
 				double matchScale = 1;
 
 				// Hashmap to cache matches
@@ -474,8 +478,8 @@ namespace Capture3
 					const auto stepPixels = (unsigned int) std::pow(2, power);
 					const auto stepScaled = (double) stepPixels / outputWidth;
 
-					// Hold the current error value
-					double prevError = 1;
+					// Hold the lowest error value of this iteration
+					double matchError = std::numeric_limits<double>::max();
 
 					// We iterate over 4 options and find the best match.
 					for (unsigned int n = searchStart; n < searchEnd; n++) {
@@ -522,18 +526,13 @@ namespace Capture3
 						// Fetch error
 						const double error = cache[step];
 
-						// If the current difference is lower then the current,
-						// then store the current match data.
-						if (error < prevError) {
+						// If the current difference is lower then the best match
+						// so far, then store the current match data.
+						if (error < matchError) {
+							matchError = error;
 							matchIndex = n;
-							matchStep = step;
-							matchWidth = regionWidth;
-							matchHeight = regionHeight;
-							matchX = regionX;
-							matchY = regionY;
 							matchScale = scale;
 						}
-						prevError = error;
 
 						// If this is a perfect match, then break here
 						if (error == 0) {
@@ -562,38 +561,44 @@ namespace Capture3
 			scaleMean = scaleTotal / (count - 1);
 			scaleTotal = std::pow(scaleMean, (count - 1));
 
-			// Calculate final output size
-			outputWidth = (unsigned int) lround(outputWidth * scaleTotal);
-			outputHeight = (unsigned int) lround(outputHeight * scaleTotal);
+			// Calculate final output size, this is the area that all images share
+			const unsigned int inputWidth = outputWidth;
+			const unsigned int inputHeight = outputHeight;
+			outputWidth = (unsigned int) lround(inputWidth * scaleTotal);
+			outputHeight = (unsigned int) lround(inputHeight * scaleTotal);
 			outputArea = outputWidth * outputHeight;
 			outputSize.width = outputWidth;
 			outputSize.height = outputHeight;
 
-			// Scale and crop images to make sure they align
+			// Scale and crop images to make sure they align. The last image (far) is
+			// only cropped, every image before that is scaled down one step more.
 			#pragma omp parallel for schedule(static)
-			for (unsigned int i = 1; i < count; i++) {
+			for (unsigned int i = 0; i < count; i++) {
 
-				// Calculate scaled size
+				// Calculate scaled size (relative to the input size)
 				const double scale = std::pow(scaleMean, i);
-				const auto scaleWidth = (unsigned int) lround(outputWidth * scale);
-				const auto scaleHeight = (unsigned int) lround(outputHeight * scale);
+				const unsigned int scaleWidth = std::max((unsigned int) lround(inputWidth * scale), outputWidth);
+				const unsigned int scaleHeight = std::max((unsigned int) lround(inputHeight * scale), outputHeight);
 				const cv::Size scaleSize(scaleWidth, scaleHeight);
 
 				// Calculate cropped size
-				const auto cropX = (unsigned int) lround((scaleWidth - outputWidth) / 2.0);
-				const auto cropY = (unsigned int) lround((scaleHeight - outputHeight) / 2.0);
+				const unsigned int cropX = (scaleWidth - outputWidth) / 2;
+				const unsigned int cropY = (scaleHeight - outputHeight) / 2;
 				const cv::Rect cropRect(cropX, cropY, outputWidth, outputHeight);
 
 				// Fetch image
 				cv::Mat &image = images[count - i - 1];
 
-				// Scale and crop, note that cropping just returns a reference to the
-				// original data with a region of interest, so we need to copy this
-				// region to the original image, in order to crop the actual data
-				cv::resize(image, image, scaleSize, scale, scale, cv::INTER_AREA);
-				cv::Mat cropped(image, cropRect);
-				cropped.copyTo(image);
-				cropped.release();
+				// Scale the image (when needed)
+				cv::Mat scaled = image;
+				if (scaleWidth != inputWidth || scaleHeight != inputHeight) {
+					cv::resize(image, scaled, scaleSize, 0, 0, cv::INTER_AREA);
+				}
+
+				// Crop, note that cropping just returns a reference to the scaled
+				// data with a region of interest, so we need to copy this region
+				// in order to get an image with just the cropped data.
+				image = cv::Mat(scaled, cropRect).clone();
 			}
 		}
 	}

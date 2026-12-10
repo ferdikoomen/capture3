@@ -42,16 +42,6 @@ namespace Capture3
 	ImageGraphComponent::~ImageGraphComponent()
 	{
 		reset();
-		itemRGB.deleteLater();
-		itemHSB.deleteLater();
-		itemXYZ.deleteLater();
-		itemXYV.deleteLater();
-		itemLAB.deleteLater();
-		groupRGB.deleteLater();
-		groupHSB.deleteLater();
-		groupXYZ.deleteLater();
-		groupXYV.deleteLater();
-		groupLAB.deleteLater();
 	}
 
 

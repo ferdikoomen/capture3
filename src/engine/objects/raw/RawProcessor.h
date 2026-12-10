@@ -3,6 +3,9 @@
 
 
 #include <vector>
+#include <memory>
+#include <limits>
+#include <algorithm>
 #include <cmath>
 #include <omp.h>
 #include <opencv2/core.hpp>
@@ -12,6 +15,7 @@
 #include <libraw/libraw_types.h>
 #include <QtCore/QString>
 #include <QtCore/QHash>
+#include <QtCore/QFile>
 
 
 #include "RawFile.h"
@@ -30,6 +34,12 @@ namespace Capture3
 			RawProcessor();
 
 			virtual ~RawProcessor();
+
+			RawProcessor(const RawProcessor &) = delete;
+
+			RawProcessor &operator=(const RawProcessor &) = delete;
+
+			// Note: The processor takes ownership of the file
 
 			void add(
 				const unsigned int indexFocus,
@@ -57,7 +67,7 @@ namespace Capture3
 			Image *stackImages(std::vector<cv::Mat> &images);
 
 			LibRaw processor;
-			std::vector<std::vector<std::vector<RawFile *>>> files;
+			std::vector<std::vector<std::vector<std::unique_ptr<RawFile>>>> files;
 			unsigned int outputWidth;
 			unsigned int outputHeight;
 			unsigned int outputArea;

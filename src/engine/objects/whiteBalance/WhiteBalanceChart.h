@@ -25,6 +25,10 @@ namespace Capture3
 
 			virtual ~WhiteBalanceChart();
 
+			WhiteBalanceChart(const WhiteBalanceChart &) = delete;
+
+			WhiteBalanceChart &operator=(const WhiteBalanceChart &) = delete;
+
 			const std::vector<const WhiteBalanceChartPatch *> &getPatches() const;
 
 			const std::vector<const WhiteBalanceChartPatchData *> &getPatchesRGB() const;

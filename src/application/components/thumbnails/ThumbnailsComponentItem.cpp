@@ -53,11 +53,6 @@ namespace Capture3
 		QObject::disconnect(&buttonExport, nullptr, this, nullptr);
 		QObject::disconnect(&buttonRemove, nullptr, this, nullptr);
 
-		buttonExport.deleteLater();
-		buttonRemove.deleteLater();
-		graphic.deleteLater();
-		label.deleteLater();
-		layout.deleteLater();
 		image = nullptr;
 	}
 

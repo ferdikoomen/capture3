@@ -24,6 +24,10 @@ namespace Capture3
 
 			virtual ~Curve();
 
+			Curve(const Curve &) = delete;
+
+			Curve &operator=(const Curve &) = delete;
+
 			void add(const double x, const double y, const ColorChartPatch *patch);
 
 			void finalize();

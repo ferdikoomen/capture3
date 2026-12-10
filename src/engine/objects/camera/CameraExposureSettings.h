@@ -31,6 +31,10 @@ namespace Capture3
 
 			virtual ~CameraExposureSettings();
 
+			CameraExposureSettings(const CameraExposureSettings &) = delete;
+
+			CameraExposureSettings &operator=(const CameraExposureSettings &) = delete;
+
 			const CameraExposureSettingsItem *getSettingsAperture(const unsigned int index) const;
 
 			const CameraExposureSettingsItem *getSettingsShutterSpeed(const unsigned int index) const;

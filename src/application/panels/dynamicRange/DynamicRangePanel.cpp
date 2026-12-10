@@ -17,8 +17,7 @@ namespace Capture3
 
 	DynamicRangePanel::~DynamicRangePanel()
 	{
-		view.deleteLater();
-		tabs.deleteLater();
+		//
 	}
 
 

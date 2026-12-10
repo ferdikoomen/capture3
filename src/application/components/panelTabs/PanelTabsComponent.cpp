@@ -44,15 +44,6 @@ namespace Capture3
 	PanelTabsComponent::~PanelTabsComponent()
 	{
 		QObject::disconnect(&button, nullptr, this, nullptr);
-
-		action1.deleteLater();
-		action2.deleteLater();
-		action3.deleteLater();
-		action4.deleteLater();
-		menu.deleteLater();
-		button.deleteLater();
-		tabs.deleteLater();
-		layout.deleteLater();
 	}
 
 

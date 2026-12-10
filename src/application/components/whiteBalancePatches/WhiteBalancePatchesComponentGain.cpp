@@ -20,8 +20,7 @@ namespace Capture3
 
 	WhiteBalancePatchesComponentGain::~WhiteBalancePatchesComponentGain()
 	{
-		graphic.deleteLater();
-		table.deleteLater();
+		//
 	}
 
 }

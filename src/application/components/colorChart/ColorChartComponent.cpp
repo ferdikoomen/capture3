@@ -75,9 +75,7 @@ namespace Capture3
 
 	ColorChartComponent::~ColorChartComponent()
 	{
-		container.deleteLater();
-		group.deleteLater();
-		table.deleteLater();
+		//
 	}
 
 

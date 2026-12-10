@@ -17,8 +17,7 @@ namespace Capture3
 
 	PatchesPanel::~PatchesPanel()
 	{
-		colorChart.deleteLater();
-		tabs.deleteLater();
+		//
 	}
 
 

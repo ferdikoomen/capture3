@@ -2,6 +2,7 @@
 #define CAPTURE3_WELCOME_MODULE_H
 
 
+#include <memory>
 #include <QtWidgets/QPushButton>
 
 
@@ -53,6 +54,14 @@ namespace Capture3
 
 		private:
 			Engine &engine;
+
+			// Results of the last capture. Note that the color profile and white balance
+			// contain references to the color charts, so the charts should be declared first.
+			std::unique_ptr<ColorChart> colorChartReference;
+			std::unique_ptr<ColorChart> colorChartDetected;
+			std::unique_ptr<ColorProfile> colorProfile;
+			std::unique_ptr<WhiteBalance> whiteBalance;
+
 			CameraPanel cameraPanel;
 			ThumbnailsPanel thumbnailsPanel;
 			ImagePanel imagePanel;

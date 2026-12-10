@@ -3,6 +3,7 @@
 
 
 #include <vector>
+#include <memory>
 #include <QtCore/QObject>
 #include <QtCore/QFileInfo>
 #include <QtCore/QFile>
@@ -43,8 +44,10 @@ namespace Capture3
 
 			void select();
 
+			// Note: The project takes ownership of the image
 			void add(Image *image);
 
+			// Note: This deletes the image
 			void remove(const Image *image);
 
 		private:
@@ -54,7 +57,7 @@ namespace Capture3
 			QFileInfo nextFileImage;
 			QSqlDatabase database;
 			QSqlQuery databaseQuery;
-			std::vector<const Image *> images;
+			std::vector<std::unique_ptr<Image>> images;
 	};
 }
 

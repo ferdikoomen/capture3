@@ -16,7 +16,7 @@ namespace Capture3
 
 	WindowComponent::~WindowComponent()
 	{
-		tabs.deleteLater();
+		//
 	}
 
 

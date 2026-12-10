@@ -209,57 +209,7 @@ namespace Capture3
 
 	ImageViewerComponentMenu::~ImageViewerComponentMenu()
 	{
-		buttonRGB.deleteLater();
-		buttonRGB_R.deleteLater();
-		buttonRGB_G.deleteLater();
-		buttonRGB_B.deleteLater();
-		buttonHSB.deleteLater();
-		buttonHSB_H.deleteLater();
-		buttonHSB_S.deleteLater();
-		buttonHSB_B.deleteLater();
-		buttonXYZ.deleteLater();
-		buttonXYZ_X.deleteLater();
-		buttonXYZ_Y.deleteLater();
-		buttonXYZ_Z.deleteLater();
-		buttonXYV.deleteLater();
-		buttonXYV_X.deleteLater();
-		buttonXYV_Y.deleteLater();
-		buttonXYV_V.deleteLater();
-		buttonLAB.deleteLater();
-		buttonLAB_L.deleteLater();
-		buttonLAB_A.deleteLater();
-		buttonLAB_B.deleteLater();
-		buttonGroup.deleteLater();
-		buttonGroupRGB.deleteLater();
-		buttonGroupHSB.deleteLater();
-		buttonGroupXYZ.deleteLater();
-		buttonGroupXYV.deleteLater();
-		buttonGroupLAB.deleteLater();
-		color.deleteLater();
-		fieldRGB_R.deleteLater();
-		fieldRGB_G.deleteLater();
-		fieldRGB_B.deleteLater();
-		fieldHSB_H.deleteLater();
-		fieldHSB_S.deleteLater();
-		fieldHSB_B.deleteLater();
-		fieldXYZ_X.deleteLater();
-		fieldXYZ_Y.deleteLater();
-		fieldXYZ_Z.deleteLater();
-		fieldXYV_X.deleteLater();
-		fieldXYV_Y.deleteLater();
-		fieldXYV_V.deleteLater();
-		fieldLAB_L.deleteLater();
-		fieldLAB_A.deleteLater();
-		fieldLAB_B.deleteLater();
-		checkboxShadowClipping.deleteLater();
-		checkboxHighlightClipping.deleteLater();
-		checkboxGroup.deleteLater();
-		fieldGroupColor.deleteLater();
-		fieldGroupRGB.deleteLater();
-		fieldGroupHSB.deleteLater();
-		fieldGroupXYZ.deleteLater();
-		fieldGroupXYV.deleteLater();
-		fieldGroupLAB.deleteLater();
+		//
 	}
 
 

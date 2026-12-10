@@ -9,7 +9,11 @@ namespace Capture3
 	) :
 		cameraModel(cameraModel),
 		cameraPort(cameraPort),
-		connected(false)
+		connected(false),
+		camera(nullptr),
+		context(nullptr),
+		cameraPortInfoList(nullptr),
+		cameraAbilitiesList(nullptr)
 	{
 		connect();
 	}
@@ -23,38 +27,45 @@ namespace Capture3
 
 	bool CameraConnection::connect()
 	{
-		// Kill any USB processes
-		system("killall PTPCamera");
+		// Release any previous connection
+		disconnect();
 
-		// Create new camera object
-		gp_camera_new(&camera);
+		// Kill any USB processes that claim the camera
+		system("killall PTPCamera 2>/dev/null");
 
-		// Create camera context
+		// Create new camera object and context
+		if (gp_camera_new(&camera) != GP_OK) {
+			camera = nullptr;
+			return false;
+		}
 		context = gp_context_new();
 
 		// Find port
-		gp_port_info_list_new(&cameraPortInfoList);
+		if (gp_port_info_list_new(&cameraPortInfoList) != GP_OK) {
+			cameraPortInfoList = nullptr;
+			return false;
+		}
 		gp_port_info_list_load(cameraPortInfoList);
-		indexPort = gp_port_info_list_lookup_path(cameraPortInfoList, cameraPort.toLatin1().constData());
+		const int indexPort = gp_port_info_list_lookup_path(cameraPortInfoList, cameraPort.toLatin1().constData());
 
 		if (indexPort >= 0) {
 
-			// Find port information
-			gp_port_info_new(&cameraPortInfo);
+			// Find port information (owned by the port list)
+			GPPortInfo cameraPortInfo;
 			if (gp_port_info_list_get_info(cameraPortInfoList, indexPort, &cameraPortInfo) == GP_OK) {
 
-				// Find port name and path
-				gp_port_info_get_name(cameraPortInfo, &cameraPortInfoName);
-				gp_port_info_get_path(cameraPortInfo, &cameraPortInfoPath);
-
 				// Find camera model
-				gp_abilities_list_new(&cameraAbilitiesList);
+				if (gp_abilities_list_new(&cameraAbilitiesList) != GP_OK) {
+					cameraAbilitiesList = nullptr;
+					return false;
+				}
 				gp_abilities_list_load(cameraAbilitiesList, context);
-				indexModel = gp_abilities_list_lookup_model(cameraAbilitiesList, cameraModel.toLatin1().constData());
+				const int indexModel = gp_abilities_list_lookup_model(cameraAbilitiesList, cameraModel.toLatin1().constData());
 
 				if (indexModel >= 0) {
 
 					// Find camera model options
+					CameraAbilities cameraAbilities;
 					if (gp_abilities_list_get_abilities(cameraAbilitiesList, indexModel, &cameraAbilities) == GP_OK) {
 
 						// Set camera port and abilities
@@ -74,13 +85,31 @@ namespace Capture3
 
 	void CameraConnection::disconnect()
 	{
-		gp_port_info_list_free(cameraPortInfoList);
-		gp_abilities_list_free(cameraAbilitiesList);
-		gp_camera_exit(camera, context);
-		gp_camera_unref(camera);
-		gp_context_unref(context);
-		camera = nullptr;
-		context = nullptr;
+		// Note: This method can be called multiple times (and from the
+		// destructor), so we only release the objects that we still own.
+		if (camera != nullptr) {
+			if (connected) {
+				gp_camera_exit(camera, context);
+				gp_camera_unref(camera);
+			} else {
+				// When the camera failed to initialize, it is not released when we
+				// remove our reference, so in that case we need to free it directly.
+				gp_camera_free(camera);
+			}
+			camera = nullptr;
+		}
+		if (cameraAbilitiesList != nullptr) {
+			gp_abilities_list_free(cameraAbilitiesList);
+			cameraAbilitiesList = nullptr;
+		}
+		if (cameraPortInfoList != nullptr) {
+			gp_port_info_list_free(cameraPortInfoList);
+			cameraPortInfoList = nullptr;
+		}
+		if (context != nullptr) {
+			gp_context_unref(context);
+			context = nullptr;
+		}
 		connected = false;
 	}
 
@@ -93,23 +122,25 @@ namespace Capture3
 		if (connected) {
 
 			// Create preview file handler
-			CameraFile *file;
-			gp_file_new(&file);
+			CameraFile *file = nullptr;
+			if (gp_file_new(&file) == GP_OK) {
 
-			// Capture preview
-			if (gp_camera_capture_preview(camera, file, context) == GP_OK) {
+				// Capture preview
+				if (gp_camera_capture_preview(camera, file, context) == GP_OK) {
 
-				// Read data (JPEG format)
-				const char *fileData;
-				unsigned long int fileSize;
-				gp_file_get_data_and_size(file, &fileData, &fileSize);
+					// Read data (JPEG format)
+					const char *fileData = nullptr;
+					unsigned long int fileSize = 0;
+					if (gp_file_get_data_and_size(file, &fileData, &fileSize) == GP_OK) {
 
-				// Parse jpeg data
-				image.load(fileData, fileSize);
+						// Parse jpeg data
+						image.load(fileData, fileSize);
+					}
+				}
+
+				// Cleanup file handler
+				gp_file_free(file);
 			}
-
-			// Cleanup file handler
-			gp_file_free(file);
 		}
 
 		return image;
@@ -129,54 +160,59 @@ namespace Capture3
 			// to capture a file (with a max of 3x).
 			while (!success && count < 3) {
 
+				// Count this attempt
+				count++;
+
 				// Start capture
-				if (gp_camera_trigger_capture(camera, context) != GP_OK) {
+				if (gp_camera_trigger_capture(camera, context) == GP_OK) {
+
+					// Make sure that we never wait forever
+					QElapsedTimer timer;
+					timer.start();
 
 					// Wait until capture is done
-					while (true) {
+					while (timer.elapsed() < CAPTURE_TIMEOUT) {
 
 						// Receive events from camera
-						CameraEventType eventType;
-						void *eventData;
+						CameraEventType eventType = GP_EVENT_UNKNOWN;
+						void *eventData = nullptr;
 						if (gp_camera_wait_for_event(camera, 1000, &eventType, &eventData, context) != GP_OK) {
-							count++;
 							break;
 						}
 
-						// When we receive a file, we create new camera RAW object,
-						// this is a basic container that holds the references to the file object.
-						if (eventType == GP_EVENT_FILE_ADDED) {
+						// When we receive a file, we download it to the given path
+						if (eventType == GP_EVENT_FILE_ADDED && eventData != nullptr) {
 
 							// Fetch file path on camera
-							auto *filePath = (CameraFilePath *) eventData;
-							char *fileFolder = strdup(filePath->folder);
-							char *fileName = strdup(filePath->name);
+							const auto *filePath = (const CameraFilePath *) eventData;
 
-							// Download file and delete from camera
-							// (the file stays on the camera when we cannot write the output file)
-							QFile output(path);
-							if (output.open(QIODevice::WriteOnly)) {
-								CameraFile *file;
-								gp_file_new_from_fd(&file, output.handle());
-								gp_camera_file_get(camera, fileFolder, fileName, GP_FILE_TYPE_NORMAL, file, context);
-								gp_camera_file_delete(camera, fileFolder, fileName, context);
-								gp_file_free(file);
-								output.close();
+							// Download file. Note that the file descriptor is owned (and
+							// closed) by the camera file, so we should not close it here.
+							const int fd = ::open(QFile::encodeName(path).constData(), O_CREAT | O_WRONLY | O_TRUNC, 0644);
+							if (fd >= 0) {
+								CameraFile *file = nullptr;
+								if (gp_file_new_from_fd(&file, fd) == GP_OK) {
 
-								// Done!
-								success = true;
+									// Only delete the file from the camera when we have a copy
+									if (gp_camera_file_get(camera, filePath->folder, filePath->name, GP_FILE_TYPE_NORMAL, file, context) == GP_OK) {
+										gp_camera_file_delete(camera, filePath->folder, filePath->name, context);
+										success = true;
+									}
+									gp_file_free(file);
+								} else {
+									::close(fd);
+								}
 							}
 						}
 
+						// The event data is allocated by the camera library
+						free(eventData);
+
 						// Capture is done (does not mean we have a file)
-						if (eventType == GP_EVENT_CAPTURE_COMPLETE) {
-							count++;
+						if (eventType == GP_EVENT_CAPTURE_COMPLETE || success) {
 							break;
 						}
 					}
-
-				} else {
-					count++;
 				}
 			}
 		}
@@ -185,25 +221,52 @@ namespace Capture3
 
 	void CameraConnection::getValue(const QString &name, QVariant &var)
 	{
-		// Find widget value and return as a string
 		if (connected) {
 
 			// Grab widget
-			CameraWidget *widget;
+			CameraWidget *widget = nullptr;
 			if (gp_camera_get_single_config(camera, name.toLatin1().constData(), &widget, context) == GP_OK) {
 
 				// Grab widget type
 				CameraWidgetType type;
 				if (gp_widget_get_type(widget, &type) == GP_OK) {
 
-					// Store value
-					const char *value = nullptr;
-					if (gp_widget_get_value(widget, &value) == GP_OK) {
-						if (value != nullptr) {
-							var.setValue(QString(strdup(value)));
-						}
+					// Read value based on type, the camera library
+					// expects a different pointer type for each of them.
+					int valueInt = 0;
+					float valueFloat = 0;
+					const char *valueString = nullptr;
+
+					switch (type) {
+
+						case GP_WIDGET_TOGGLE:
+						case GP_WIDGET_DATE:
+							if (gp_widget_get_value(widget, &valueInt) == GP_OK) {
+								var.setValue(valueInt);
+							}
+							break;
+
+						case GP_WIDGET_RANGE:
+							if (gp_widget_get_value(widget, &valueFloat) == GP_OK) {
+								var.setValue((double) valueFloat);
+							}
+							break;
+
+						case GP_WIDGET_TEXT:
+						case GP_WIDGET_RADIO:
+						case GP_WIDGET_MENU:
+							if (gp_widget_get_value(widget, &valueString) == GP_OK && valueString != nullptr) {
+								var.setValue(QString(valueString));
+							}
+							break;
+
+						default:
+							break;
 					}
 				}
+
+				// Cleanup widget
+				gp_widget_free(widget);
 			}
 		}
 	}
@@ -214,7 +277,7 @@ namespace Capture3
 		if (connected) {
 
 			// Grab widget
-			CameraWidget *widget;
+			CameraWidget *widget = nullptr;
 			if (gp_camera_get_single_config(camera, name.toLatin1().constData(), &widget, context) == GP_OK) {
 
 				// Grab widget type
@@ -222,7 +285,7 @@ namespace Capture3
 				if (gp_widget_get_type(widget, &type) == GP_OK) {
 
 					// Grab widget read/write status
-					int readonly;
+					int readonly = 0;
 					gp_widget_get_readonly(widget, &readonly);
 
 					// Write value based on type
@@ -231,11 +294,12 @@ namespace Capture3
 						// Possible values
 						int valueInt;
 						float valueFloat;
-						QString valueString;
+						QByteArray valueString;
 
 						switch (type) {
 
 							case GP_WIDGET_TOGGLE:
+							case GP_WIDGET_DATE:
 								valueInt = var.toInt();
 								gp_widget_set_value(widget, &valueInt);
 								gp_camera_set_single_config(camera, name.toLatin1().constData(), widget, context);
@@ -250,14 +314,19 @@ namespace Capture3
 							case GP_WIDGET_TEXT:
 							case GP_WIDGET_RADIO:
 							case GP_WIDGET_MENU:
-							default:
-								valueString = var.toString();
-								gp_widget_set_value(widget, valueString.toLatin1().constData());
+								valueString = var.toString().toLatin1();
+								gp_widget_set_value(widget, valueString.constData());
 								gp_camera_set_single_config(camera, name.toLatin1().constData(), widget, context);
+								break;
+
+							default:
 								break;
 						}
 					}
 				}
+
+				// Cleanup widget
+				gp_widget_free(widget);
 			}
 		}
 	}

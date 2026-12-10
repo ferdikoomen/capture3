@@ -30,8 +30,7 @@ namespace Capture3
 
 	ScrollComponent::~ScrollComponent()
 	{
-		container.deleteLater();
-		layout.deleteLater();
+		//
 	}
 
 

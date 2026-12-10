@@ -17,8 +17,7 @@ namespace Capture3
 
 	WhiteBalancePatchesComponent::~WhiteBalancePatchesComponent()
 	{
-		itemGain.deleteLater();
-		itemChart.deleteLater();
+		//
 	}
 
 }

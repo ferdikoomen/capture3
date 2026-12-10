@@ -245,39 +245,6 @@ namespace Capture3
 		QObject::disconnect(&timer, nullptr, this, nullptr);
 
 		timer.stop();
-		timer.deleteLater();
-
-		labelAperture.deleteLater();
-		labelShutterSpeed.deleteLater();
-		labelIso.deleteLater();
-		labelRange.deleteLater();
-		labelStep.deleteLater();
-		labelShots.deleteLater();
-		labelFocusNear.deleteLater();
-		labelFocusFar.deleteLater();
-		labelMergeShots.deleteLater();
-		labelMergeRange.deleteLater();
-		inputAperture.deleteLater();
-		inputShutterSpeed.deleteLater();
-		inputIso.deleteLater();
-		inputRange.deleteLater();
-		inputStep.deleteLater();
-		inputShots.deleteLater();
-		inputMergeShots.deleteLater();
-		inputMergeRange.deleteLater();
-		fieldFocusNear.deleteLater();
-		fieldFocusFar.deleteLater();
-		table.deleteLater();
-		group.deleteLater();
-		buttonFocusNearMin.deleteLater();
-		buttonFocusNearPlus.deleteLater();
-		buttonFocusNearPreview.deleteLater();
-		buttonFocusFarMin.deleteLater();
-		buttonFocusFarPlus.deleteLater();
-		buttonFocusFarPreview.deleteLater();
-		layoutFocusNear.deleteLater();
-		layoutFocusFar.deleteLater();
-		button.deleteLater();
 	}
 
 

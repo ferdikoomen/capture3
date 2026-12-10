@@ -33,11 +33,6 @@ namespace Capture3
 	{
 		// Cleanup data
 		preview.reset();
-		preview.deleteLater();
-		groupPreview.deleteLater();
-		groupRow1.deleteLater();
-		groupRow2.deleteLater();
-		groupRow3.deleteLater();
 	}
 
 

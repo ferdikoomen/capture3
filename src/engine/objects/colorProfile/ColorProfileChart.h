@@ -25,6 +25,10 @@ namespace Capture3
 
 			virtual ~ColorProfileChart();
 
+			ColorProfileChart(const ColorProfileChart &) = delete;
+
+			ColorProfileChart &operator=(const ColorProfileChart &) = delete;
+
 			const std::vector<const ColorProfileChartPatch *> &getPatches() const;
 
 			const std::vector<const ColorProfileChartPatchData *> &getPatchesRGB() const;

@@ -124,44 +124,6 @@ namespace Capture3
 	CameraSettingsComponent::~CameraSettingsComponent()
 	{
 		QObject::disconnect(&button, nullptr, this, nullptr);
-
-		labelCameraName.deleteLater();
-		labelCameraPort.deleteLater();
-		labelWhiteBalance.deleteLater();
-		labelColorSpace.deleteLater();
-		labelExposureCompensation.deleteLater();
-		labelImageSize.deleteLater();
-		labelImageQuality.deleteLater();
-		labelDynamicLighting.deleteLater();
-		labelLongExposure.deleteLater();
-		labelAssistLight.deleteLater();
-		labelFlashMode.deleteLater();
-		labelFocusMeterMode.deleteLater();
-		labelExposureMeterMode.deleteLater();
-		labelFocusModeLiveView.deleteLater();
-		labelExposureProgram.deleteLater();
-		labelCaptureMode.deleteLater();
-		labelRecordingMedia.deleteLater();
-		labelCaptureTarget.deleteLater();
-		fieldCameraName.deleteLater();
-		fieldCameraPort.deleteLater();
-		fieldWhiteBalance.deleteLater();
-		fieldColorSpace.deleteLater();
-		fieldExposureCompensation.deleteLater();
-		fieldImageSize.deleteLater();
-		fieldImageQuality.deleteLater();
-		fieldDynamicLighting.deleteLater();
-		fieldLongExposure.deleteLater();
-		fieldAssistLight.deleteLater();
-		fieldFlashMode.deleteLater();
-		fieldFocusMeterMode.deleteLater();
-		fieldExposureMeterMode.deleteLater();
-		fieldFocusModeLiveView.deleteLater();
-		fieldExposureProgram.deleteLater();
-		fieldCaptureMode.deleteLater();
-		fieldRecordingMedia.deleteLater();
-		fieldCaptureTarget.deleteLater();
-		button.deleteLater();
 	}
 
 }

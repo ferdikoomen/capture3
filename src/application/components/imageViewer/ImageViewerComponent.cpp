@@ -74,8 +74,6 @@ namespace Capture3
 		QObject::disconnect(&menu.getButtonLAB_B(), nullptr, this, nullptr);
 		QObject::disconnect(&display, nullptr, this, nullptr);
 
-		display.deleteLater();
-		menu.deleteLater();
 		image = nullptr;
 	}
 

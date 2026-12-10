@@ -146,6 +146,16 @@ namespace Capture3
 
 	CameraExposureSettings::~CameraExposureSettings()
 	{
+		// Delete the items that are owned by this object
+		for (const auto *item : settingsAperture) {
+			delete item;
+		}
+		for (const auto *item : settingsShutterSpeed) {
+			delete item;
+		}
+		for (const auto *item : settingsIso) {
+			delete item;
+		}
 		settingsAperture.clear();
 		settingsShutterSpeed.clear();
 		settingsIso.clear();

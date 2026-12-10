@@ -12,6 +12,8 @@ namespace Capture3
 
 		// OpenGL program
 		program(),
+		vertextShader(nullptr),
+		fragmentShader(nullptr),
 
 		// Matrix
 		cameraMatrix(),
@@ -79,12 +81,15 @@ namespace Capture3
 
 	RenderComponent::~RenderComponent()
 	{
+		// The OpenGL objects need to be destroyed with the context of this widget
+		makeCurrent();
 		vboPositions.destroy();
 		vboColors.destroy();
-		vao.deleteLater();
-		program.deleteLater();
-		vertextShaderFile.deleteLater();
-		fragmentShaderFile.deleteLater();
+		vao.destroy();
+		program.removeAllShaders();
+		delete vertextShader;
+		delete fragmentShader;
+		doneCurrent();
 		dataPositions = nullptr;
 		dataColors = nullptr;
 	}
@@ -165,7 +170,10 @@ namespace Capture3
 
 	void RenderComponent::initializeGL()
 	{
-		// Create shaders
+		// Create shaders (this method is called again when the context is recreated)
+		program.removeAllShaders();
+		delete vertextShader;
+		delete fragmentShader;
 		vertextShader = new QOpenGLShader(QOpenGLShader::Vertex);
 		fragmentShader = new QOpenGLShader(QOpenGLShader::Fragment);
 		if (vertextShaderFile.open(QFile::ReadOnly)) {

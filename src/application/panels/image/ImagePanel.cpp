@@ -17,8 +17,7 @@ namespace Capture3
 
 	ImagePanel::~ImagePanel()
 	{
-		imageViewer.deleteLater();
-		tabs.deleteLater();
+		//
 	}
 
 

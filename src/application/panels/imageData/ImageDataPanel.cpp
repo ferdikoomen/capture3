@@ -21,10 +21,7 @@ namespace Capture3
 
 	ImageDataPanel::~ImageDataPanel()
 	{
-		imageHistogram.deleteLater();
-		imageGraph.deleteLater();
-		imageWaveform.deleteLater();
-		tabs.deleteLater();
+		//
 	}
 
 

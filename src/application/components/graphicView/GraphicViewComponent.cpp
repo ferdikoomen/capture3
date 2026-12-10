@@ -27,7 +27,7 @@ namespace Capture3
 
 	GraphicViewComponent::~GraphicViewComponent()
 	{
-		scene.deleteLater();
+		//
 	}
 
 

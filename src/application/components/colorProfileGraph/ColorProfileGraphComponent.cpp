@@ -41,16 +41,7 @@ namespace Capture3
 
 	ColorProfileGraphComponent::~ColorProfileGraphComponent()
 	{
-		itemRGB.deleteLater();
-		itemHSB.deleteLater();
-		itemXYZ.deleteLater();
-		itemXYV.deleteLater();
-		itemLAB.deleteLater();
-		groupRGB.deleteLater();
-		groupHSB.deleteLater();
-		groupXYZ.deleteLater();
-		groupXYV.deleteLater();
-		groupLAB.deleteLater();
+		//
 	}
 
 	void ColorProfileGraphComponent::show(

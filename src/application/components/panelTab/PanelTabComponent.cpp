@@ -33,8 +33,7 @@ namespace Capture3
 
 	PanelTabComponent::~PanelTabComponent()
 	{
-		container.deleteLater();
-		layout.deleteLater();
+		//
 	}
 
 

@@ -2,6 +2,9 @@
 #define CAPTURE3_CAMERA_CONNECTION_H
 
 
+#include <cstdlib>
+#include <fcntl.h>
+#include <unistd.h>
 #include <gphoto2/gphoto2-camera.h>
 #include <gphoto2/gphoto2-context.h>
 #include <gphoto2/gphoto2-widget.h>
@@ -14,6 +17,9 @@
 #include <QtCore/QStringList>
 #include <QtCore/QVariant>
 #include <QtCore/QFileInfo>
+#include <QtCore/QFile>
+#include <QtCore/QByteArray>
+#include <QtCore/QElapsedTimer>
 #include <QtGui/QImage>
 
 
@@ -25,12 +31,19 @@ namespace Capture3
 	class CameraConnection final
 	{
 		public:
+			// Maximum time (in ms) that we wait for the camera to finish a capture
+			static const int CAPTURE_TIMEOUT = 120000;
+
 			CameraConnection(
 				const QString &cameraModel,
 				const QString &cameraPort
 			);
 
-			virtual ~CameraConnection();
+			~CameraConnection();
+
+			CameraConnection(const CameraConnection &) = delete;
+
+			CameraConnection &operator=(const CameraConnection &) = delete;
 
 			bool connect();
 
@@ -51,13 +64,7 @@ namespace Capture3
 			Camera *camera;
 			GPContext *context;
 			GPPortInfoList *cameraPortInfoList;
-			GPPortInfo cameraPortInfo;
 			CameraAbilitiesList *cameraAbilitiesList;
-			CameraAbilities cameraAbilities;
-			char *cameraPortInfoName;
-			char *cameraPortInfoPath;
-			int indexPort;
-			int indexModel;
 	};
 }
 

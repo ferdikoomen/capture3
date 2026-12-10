@@ -49,12 +49,31 @@ namespace Capture3
 
 	ColorProfileChart::~ColorProfileChart()
 	{
-		patches.clear();
+		// Delete the items that are owned by this object
+		for (const auto *item : patchesRGB) {
+			delete item;
+		}
+		for (const auto *item : patchesHSB) {
+			delete item;
+		}
+		for (const auto *item : patchesXYZ) {
+			delete item;
+		}
+		for (const auto *item : patchesXYV) {
+			delete item;
+		}
+		for (const auto *item : patchesLAB) {
+			delete item;
+		}
+		for (const auto *item : patches) {
+			delete item;
+		}
 		patchesRGB.clear();
 		patchesHSB.clear();
 		patchesXYZ.clear();
 		patchesXYV.clear();
 		patchesLAB.clear();
+		patches.clear();
 	}
 
 

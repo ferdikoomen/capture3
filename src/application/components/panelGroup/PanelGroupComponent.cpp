@@ -45,11 +45,6 @@ namespace Capture3
 	PanelGroupComponent::~PanelGroupComponent()
 	{
 		QObject::disconnect(&button, nullptr, this, nullptr);
-
-		contentLayout.deleteLater();
-		content.deleteLater();
-		button.deleteLater();
-		layout.deleteLater();
 	}
 
 

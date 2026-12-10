@@ -25,7 +25,7 @@ namespace Capture3
 
 	ModuleComponent::~ModuleComponent()
 	{
-		container.deleteLater();
+		//
 	}
 
 

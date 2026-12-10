@@ -1,6 +1,9 @@
 #include "Camera.h"
 
 
+#include <algorithm>
+
+
 namespace Capture3
 {
 
@@ -44,12 +47,10 @@ namespace Capture3
 		// Stop preview timer
 		QObject::disconnect(&timerPreview, nullptr, this, nullptr);
 		timerPreview.stop();
-		timerPreview.deleteLater();
 
 		// Stop battery level timer
 		QObject::disconnect(&timerBatteryLevel, nullptr, this, nullptr);
 		timerBatteryLevel.stop();
-		timerBatteryLevel.deleteLater();
 	}
 
 
@@ -107,14 +108,15 @@ namespace Capture3
 	)
 	{
 		// Fetch range for shutter speed (HDR)
+		// Note: The start index is capped, because the range can exceed the available settings
 		const unsigned int exposureStep = indexStep + 1;
-		const unsigned int exposureStart = indexShutterSpeed - (indexRange * exposureStep);
-		const unsigned int exposureEnd = indexShutterSpeed + (indexRange * exposureStep);
+		const unsigned int exposureOffset = indexRange * exposureStep;
+		const unsigned int exposureStart = indexShutterSpeed > exposureOffset ? indexShutterSpeed - exposureOffset : 0;
 		const unsigned int exposureRange = indexRange * 2;
 
 		// Check if we need to focus in between shots
 		const bool focus = focusNear != 0 || focusFar != 0;
-		const int focusRange = focusNear + focusFar;
+		const unsigned int focusRange = (unsigned int) std::max(focusNear + focusFar, 0);
 
 		// First move the focus to the start position (near)
 		if (focus) {
@@ -156,7 +158,7 @@ namespace Capture3
 					// Capture image
 					connection.capture(raw->getFilePath());
 
-					// Store for processing
+					// Store for processing (the processor takes ownership of the file)
 					rawProcessor.add(
 						f, // Index Focus
 						e, // Index Exposure

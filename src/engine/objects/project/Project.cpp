@@ -61,7 +61,7 @@ namespace Capture3
 
 		// DEMO
 		const QString filePath = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation).last().replace("Capture3.appContents", "Capture3.app/Contents") + "/DSC_0001.NEF";
-		nextFileRaw.setFile(filePath);
+		nextFileImage.setFile(filePath);
 		return nextFileImage;
 	}
 
@@ -77,6 +77,9 @@ namespace Capture3
 
 		// Set current working directory
 		QDir::setCurrent(path);
+
+		// Remove (and delete) the images of the previous project
+		images.clear();
 
 		// Open database
 		database.close();
@@ -114,7 +117,7 @@ namespace Capture3
 				const unsigned int fileHeight = databaseQuery.value("file_Height").toUInt();
 
 				// Create new image
-				auto *image = new Image(fileWidth, fileHeight);
+				auto image = std::make_unique<Image>(fileWidth, fileHeight);
 
 				// Store meta information
 				image->getMeta().fileName = fileName;
@@ -126,7 +129,7 @@ namespace Capture3
 				image->getMeta().settingRange = databaseQuery.value("setting_range").toUInt();
 				image->getMeta().settingStep = databaseQuery.value("setting_step").toUInt();
 				image->read(filePath + fileName);
-				// images.push_back(image);
+				images.push_back(std::move(image));
 			}
 		}
 
@@ -136,60 +139,61 @@ namespace Capture3
 
 	void Project::add(Image *image)
 	{
-		// Add image
-		QStringList query;
-		query << "INSERT INTO 'images'";
-		query << "(";
-		query << "'file_name',";
-		query << "'file_path',";
-		query << "'file_width',";
-		query << "'file_height',";
-		query << "'setting_aperture',";
-		query << "'setting_shutter_speed',";
-		query << "'setting_iso',";
-		query << "'setting_shots',";
-		query << "'setting_range',";
-		query << "'setting_step'";
-		query << ")";
-		query << "VALUES";
-		query << "(";
-		query << "'" + image->getMeta().fileName + "',";
-		query << "'" + image->getMeta().filePath + "',";
-		query << "'" + QString::number(image->getSize().getWidth()) + "',";
-		query << "'" + QString::number(image->getSize().getHeight()) + "',";
-		query << "'" + QString::number(image->getMeta().settingAperture) + "',";
-		query << "'" + QString::number(image->getMeta().settingShutterSpeed) + "',";
-		query << "'" + QString::number(image->getMeta().settingIso) + "',";
-		query << "'" + QString::number(image->getMeta().settingShots) + "',";
-		query << "'" + QString::number(image->getMeta().settingRange) + "',";
-		query << "'" + QString::number(image->getMeta().settingStep) + "'";
-		query << ")";
-		databaseQuery.prepare(query.join(" "));
-		databaseQuery.exec();
-		databaseQuery.clear();
+		if (image == nullptr) {
+			return;
+		}
 
-		// Add image to list
-		// images.push_back(image);
+		// Add image to database (when we have an open project)
+		if (database.isOpen()) {
+			QStringList query;
+			query << "INSERT INTO 'images'";
+			query << "(";
+			query << "'file_name',";
+			query << "'file_path',";
+			query << "'file_width',";
+			query << "'file_height',";
+			query << "'setting_aperture',";
+			query << "'setting_shutter_speed',";
+			query << "'setting_iso',";
+			query << "'setting_shots',";
+			query << "'setting_range',";
+			query << "'setting_step'";
+			query << ")";
+			query << "VALUES";
+			query << "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+			databaseQuery.prepare(query.join(" "));
+			databaseQuery.addBindValue(image->getMeta().fileName);
+			databaseQuery.addBindValue(image->getMeta().filePath);
+			databaseQuery.addBindValue(image->getSize().getWidth());
+			databaseQuery.addBindValue(image->getSize().getHeight());
+			databaseQuery.addBindValue(image->getMeta().settingAperture);
+			databaseQuery.addBindValue(image->getMeta().settingShutterSpeed);
+			databaseQuery.addBindValue(image->getMeta().settingIso);
+			databaseQuery.addBindValue(image->getMeta().settingShots);
+			databaseQuery.addBindValue(image->getMeta().settingRange);
+			databaseQuery.addBindValue(image->getMeta().settingStep);
+			databaseQuery.exec();
+			databaseQuery.clear();
+		}
+
+		// Add image to list (the project is now the owner of this image)
+		images.emplace_back(image);
 	}
 
 
 	void Project::remove(const Image *image)
 	{
-		// Remove image from database
-		databaseQuery.prepare("DELETE FROM 'images' WHERE file_name = '" + image->getMeta().fileName + "'");
-		databaseQuery.exec();
-		databaseQuery.clear();
+		// Remove image from database (when we have an open project)
+		if (database.isOpen()) {
+			databaseQuery.prepare("DELETE FROM 'images' WHERE file_name = ?");
+			databaseQuery.addBindValue(image->getMeta().fileName);
+			databaseQuery.exec();
+			databaseQuery.clear();
+		}
 
-		// Remove image from list
+		// Remove image from list (this also deletes the image)
 		for (unsigned int i = 0; i < images.size(); i++) {
-			if (images[i] == image) {
-
-				// Clear image
-				const Image *item = images[i];
-				delete item;
-
-				// Remove from list
-				images[i] = nullptr;
+			if (images[i].get() == image) {
 				images.erase(images.begin() + i);
 				break;
 			}

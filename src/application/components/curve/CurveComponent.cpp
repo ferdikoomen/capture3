@@ -64,7 +64,6 @@ namespace Capture3
 	CurveComponent::~CurveComponent()
 	{
 		QObject::disconnect(&toggle, nullptr, this, nullptr);
-		toggle.deleteLater();
 		curve = nullptr;
 	}
 

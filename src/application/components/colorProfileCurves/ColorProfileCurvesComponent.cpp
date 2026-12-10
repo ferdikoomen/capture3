@@ -69,26 +69,7 @@ namespace Capture3
 
 	ColorProfileCurvesComponent::~ColorProfileCurvesComponent()
 	{
-		itemRGB_R.deleteLater();
-		itemRGB_G.deleteLater();
-		itemRGB_B.deleteLater();
-		itemHSB_H.deleteLater();
-		itemHSB_S.deleteLater();
-		itemHSB_B.deleteLater();
-		itemXYZ_X.deleteLater();
-		itemXYZ_Y.deleteLater();
-		itemXYZ_Z.deleteLater();
-		itemXYV_X.deleteLater();
-		itemXYV_Y.deleteLater();
-		itemXYV_V.deleteLater();
-		itemLAB_L.deleteLater();
-		itemLAB_A.deleteLater();
-		itemLAB_B.deleteLater();
-		groupRGB.deleteLater();
-		groupHSB.deleteLater();
-		groupXYZ.deleteLater();
-		groupXYV.deleteLater();
-		groupLAB.deleteLater();
+		//
 	}
 
 

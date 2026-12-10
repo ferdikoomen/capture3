@@ -87,6 +87,10 @@ namespace Capture3
 
 	CameraExposureMatrix::~CameraExposureMatrix()
 	{
+		// Delete the items that are owned by this object
+		for (const auto *item : data) {
+			delete item;
+		}
 		data.clear();
 	}
 

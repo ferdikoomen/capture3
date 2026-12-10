@@ -19,9 +19,7 @@ namespace Capture3
 
 	ProfileResultPanel::~ProfileResultPanel()
 	{
-		colorProfileGraph.deleteLater();
-		colorProfileMatrix.deleteLater();
-		tabs.deleteLater();
+		//
 	}
 
 
