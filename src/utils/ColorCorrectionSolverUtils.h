@@ -13,6 +13,7 @@
 #include "../engine/objects/colorChart/ColorChart.h"
 #include "../engine/objects/colorChart/ColorChartPatch.h"
 #include "../engine/objects/colorCorrection/ColorCorrection.h"
+#include "../engine/objects/curve/Curve.h"
 #include "ColorDistanceUtils.h"
 #include "ColorSpaceUtils.h"
 
@@ -168,7 +169,36 @@ namespace Capture3
 	}
 
 
-	static ColorCorrectionResult solveColorCorrection(const ColorChart &reference, const ColorChart &detected)
+	// Tone curve from (corrected Y, reference Y) points: fitted with Curve, sampled uniformly over [0, 1],
+	// sample 0 forced to 0 and the samples made non-decreasing.
+	static void fitColorCorrectionToneCurve(
+		const std::vector<double> &correctedY,
+		const std::vector<double> &referenceY,
+		std::vector<double> &toneCurve
+	)
+	{
+		Curve curve;
+		for (size_t i = 0; i < correctedY.size(); i++) {
+			curve.add(correctedY[i], referenceY[i], nullptr);
+		}
+		curve.finalize();
+
+		const unsigned int size = COLOR_CORRECTION_TONE_CURVE_SIZE;
+		toneCurve.resize(size);
+		toneCurve[0] = 0;
+		for (unsigned int i = 1; i < size; i++) {
+			const double value = curve.getY((double) i / (double) (size - 1));
+			toneCurve[i] = std::max(value, toneCurve[i - 1]);
+		}
+	}
+
+
+	// refine == false keeps the linear least squares matrix (to compare against the refined one)
+	static ColorCorrectionResult solveColorCorrection(
+		const ColorChart &reference,
+		const ColorChart &detected,
+		const bool refine = true
+	)
 	{
 		ColorCorrectionResult result;
 		ColorCorrection &correction = result.correction;
@@ -242,6 +272,12 @@ namespace Capture3
 				ramp.push_back(index);
 			}
 		}
+		if (ramp.size() < COLOR_CORRECTION_MIN_RAMP_PATCHES) {
+			result.message = QString("grey ramp has too few usable patches (%1 of %2)")
+				.arg(ramp.size())
+				.arg(detected.getPatchesRamp().size());
+			return result;
+		}
 		std::sort(ramp.begin(), ramp.end(), [&](const unsigned int a, const unsigned int b) {
 			return referenceFit[a]->getLAB()[0] < referenceFit[b]->getLAB()[0];
 		});
@@ -290,12 +326,29 @@ namespace Capture3
 		}
 
 		// Refine on delta-E2000, keep the linear result unless the mean is lower
-		double refined[9];
-		std::copy(correction.matrix, correction.matrix + 9, refined);
-		refineColorCorrectionMatrix(refined, stage1, referenceLab);
-		if (calculateColorCorrectionMeanDeltaE(refined, stage1, referenceLab) < linearMean) {
-			std::copy(refined, refined + 9, correction.matrix);
+		if (refine) {
+			double refined[9];
+			std::copy(correction.matrix, correction.matrix + 9, refined);
+			refineColorCorrectionMatrix(refined, stage1, referenceLab);
+			if (calculateColorCorrectionMeanDeltaE(refined, stage1, referenceLab) < linearMean) {
+				std::copy(refined, refined + 9, correction.matrix);
+			}
 		}
+
+		// Tone curve: corrected Y against reference Y of the usable neutral fit patches
+		std::vector<double> correctedY;
+		std::vector<double> neutralY;
+		for (const ColorChartPatch *patch : detected.getPatchesFitNeutral()) {
+			const unsigned int index = fitIndex(patch);
+			if (index >= fitCount || !usable[index]) {
+				continue;
+			}
+			double xyz[3];
+			correction.apply(patch->getRGB(), xyz, true, false);
+			correctedY.push_back(xyz[1]);
+			neutralY.push_back(referenceFit[index]->getXYZ()[1]);
+		}
+		fitColorCorrectionToneCurve(correctedY, neutralY, correction.toneCurve);
 
 		result.accepted = true;
 		return result;

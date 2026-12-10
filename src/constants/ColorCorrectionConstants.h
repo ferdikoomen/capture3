@@ -12,6 +12,7 @@ namespace Capture3
 
 	// Acceptance thresholds (delta-E in real CIE units)
 	static const unsigned int COLOR_CORRECTION_MIN_PATCHES = 60;
+	static const unsigned int COLOR_CORRECTION_MIN_RAMP_PATCHES = 6;
 	static const double COLOR_CORRECTION_MAX_DELTA_E = 10.0;
 
 

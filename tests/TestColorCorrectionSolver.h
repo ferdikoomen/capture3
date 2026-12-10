@@ -24,6 +24,12 @@ namespace Capture3
 			void rejectsScrambledChart();
 
 			void rejectsChartEqualToNothing();
+
+			void rejectsTooFewUsableRampPatches();
+
+			void rejectsPermutedColorPatches();
+
+			void refinementLowersMeanDeltaE();
 	};
 }
 

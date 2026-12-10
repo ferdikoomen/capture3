@@ -10,6 +10,22 @@
 namespace Capture3
 {
 
+	// Linear sRGB (D65) to XYZ D50, Bradford adapted, row-major
+	static const double RGB_TO_XYZ_MATRIX[9] = {
+		0.4360747, 0.3850649, 0.1430804,
+		0.2225045, 0.7168786, 0.0606169,
+		0.0139322, 0.0971045, 0.7141733
+	};
+
+
+	// XYZ D50 to linear sRGB (D65), Bradford adapted, row-major
+	static const double XYZ_TO_RGB_MATRIX[9] = {
+		3.1338561, -1.6168667, -0.4906146,
+		-0.9787684, 1.9161415, 0.0334540,
+		0.0719453, -0.2289914, 1.4052427
+	};
+
+
 	static void RGBtoXYZ(const double *rgb, double *xyz, const unsigned int area, const bool gammaCorrected = false)
 	{
 		// More info:
@@ -34,9 +50,9 @@ namespace Capture3
 			}
 
 			// Convert D65 RGB to D50 XYZ by using Bradford corrected matrix
-			const double X = (r * 0.4360747) + (g * 0.3850649) + (b * 0.1430804);
-			const double Y = (r * 0.2225045) + (g * 0.7168786) + (b * 0.0606169);
-			const double Z = (r * 0.0139322) + (g * 0.0971045) + (b * 0.7141733);
+			const double X = (r * RGB_TO_XYZ_MATRIX[0]) + (g * RGB_TO_XYZ_MATRIX[1]) + (b * RGB_TO_XYZ_MATRIX[2]);
+			const double Y = (r * RGB_TO_XYZ_MATRIX[3]) + (g * RGB_TO_XYZ_MATRIX[4]) + (b * RGB_TO_XYZ_MATRIX[5]);
+			const double Z = (r * RGB_TO_XYZ_MATRIX[6]) + (g * RGB_TO_XYZ_MATRIX[7]) + (b * RGB_TO_XYZ_MATRIX[8]);
 
 			// Set colors and convert values to 0-1 range
 			xyz[index + 0] = X;
@@ -63,9 +79,9 @@ namespace Capture3
 			const double Z = xyz[index + 2];
 
 			// Convert D50 XYZ to D65 RGB by using Bradford corrected matrix
-			double r = X * 3.1338561 + Y * -1.6168667 + Z * -0.4906146;
-			double g = X * -0.9787684 + Y * 1.9161415 + Z * 0.0334540;
-			double b = X * 0.0719453 + Y * -0.2289914 + Z * 1.4052427;
+			double r = X * XYZ_TO_RGB_MATRIX[0] + Y * XYZ_TO_RGB_MATRIX[1] + Z * XYZ_TO_RGB_MATRIX[2];
+			double g = X * XYZ_TO_RGB_MATRIX[3] + Y * XYZ_TO_RGB_MATRIX[4] + Z * XYZ_TO_RGB_MATRIX[5];
+			double b = X * XYZ_TO_RGB_MATRIX[6] + Y * XYZ_TO_RGB_MATRIX[7] + Z * XYZ_TO_RGB_MATRIX[8];
 
 			// Limit values
 			r = r < 0 ? 0 : r > 1 ? 1 : r;
