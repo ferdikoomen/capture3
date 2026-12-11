@@ -3,6 +3,7 @@
 
 
 #include <memory>
+#include <opencv2/core.hpp>
 #include <QtWidgets/QPushButton>
 
 
@@ -20,6 +21,7 @@
 #include "../../components/progressDialog/ProgressDialogComponent.h"
 #include "../../../engine/Engine.h"
 #include "../../../engine/objects/colorChart/ColorChart.h"
+#include "../../../engine/objects/colorCorrection/ColorCorrection.h"
 #include "../../../engine/objects/colorProfile/ColorProfile.h"
 #include "../../../engine/objects/image/Image.h"
 #include "../../../engine/objects/project/Project.h"
@@ -52,15 +54,42 @@ namespace Capture3
 
 			void capture();
 
+			void open();
+
+			void applyStages();
+
 		private:
+			// Detects the chart, solves or reuses the correction, applies it and shows the results.
+			// Takes ownership of the image (nullptr: the raw file could not be read).
+			void process(Image *image);
+
+			// Builds the corrected chart from the detected one with the current stage switches, and
+			// shows it against the reference in the patches, curves and graph panels
+			void showCorrectedChart(const ColorChart *reference, const ColorChart *detected);
+
 			Engine &engine;
 
-			// Results of the last capture. Note that the color profile and white balance
+			// The active correction (solved from the last accepted chart, or loaded at start-up)
+			std::unique_ptr<ColorCorrection> colorCorrection;
+
+			// Results of the last accepted chart. Note that the color profile and white balance
 			// contain references to the color charts, so the charts should be declared first.
+			// Corrected: all stages as switched; balanced: white balance only (for the matrix tab).
 			std::unique_ptr<ColorChart> colorChartReference;
 			std::unique_ptr<ColorChart> colorChartDetected;
+			std::unique_ptr<ColorChart> colorChartCorrected;
+			std::unique_ptr<ColorChart> colorChartBalanced;
 			std::unique_ptr<ColorProfile> colorProfile;
 			std::unique_ptr<WhiteBalance> whiteBalance;
+
+			// Linear camera RGB of the most recent image, to re-apply the stages to it. The image
+			// is owned by the project; currentImage is reset when it is removed.
+			cv::Mat cameraRGB;
+			Image *currentImage;
+			bool currentImageHasChart;
+
+			// The image in the viewer (nullptr after a remove)
+			const Image *shownImage;
 
 			CameraPanel cameraPanel;
 			ThumbnailsPanel thumbnailsPanel;

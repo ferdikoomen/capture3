@@ -12,7 +12,10 @@ namespace Capture3
 		settingIso(0),
 		settingShots(0),
 		settingRange(0),
-		settingStep(0)
+		settingStep(0),
+		exifAperture(0),
+		exifShutterSpeed(0),
+		exifIso(0)
 	{
 		//
 	}

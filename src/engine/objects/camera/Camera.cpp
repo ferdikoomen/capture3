@@ -200,6 +200,12 @@ namespace Capture3
 	}
 
 
+	Image *Camera::open(const QString &filePath)
+	{
+		return rawProcessor.processFile(filePath);
+	}
+
+
 	void Camera::fetchPreview()
 	{
 		CameraPreview image = connection.capturePreview();

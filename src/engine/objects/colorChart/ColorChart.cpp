@@ -226,9 +226,38 @@ namespace Capture3
 				&I05, &F06,
 				&J05, &E06,
 			}
+		),
+
+		// Add inner neutral patches (the fit patches that are not in the color list)
+		patchesFitNeutral(
+			{
+				&E05, &F05, &G05, &H05, &I05, &J05,
+				&E06, &F06, &G06, &H06, &I06, &J06,
+				&K06, &K07
+			}
+		),
+
+		// Add grey ramp patches
+		patchesRamp(
+			{
+				&E05, &F05, &G05, &H05, &I05, &J05,
+				&E06, &F06, &G06, &H06, &I06, &J06
+			}
+		),
+
+		// Add border patches (columns A and N, rows 1 and 10)
+		patchesBorder(
+			{
+				&A01, &A02, &A03, &A04, &A05, &A06, &A07, &A08, &A09, &A10,
+				&N01, &N02, &N03, &N04, &N05, &N06, &N07, &N08, &N09, &N10,
+				&B01, &C01, &D01, &E01, &F01, &G01, &H01, &I01, &J01, &K01, &L01, &M01,
+				&B10, &C10, &D10, &E10, &F10, &G10, &H10, &I10, &J10, &K10, &L10, &M10
+			}
 		)
 	{
-		//
+		// Add fit patches (the color patches followed by the inner neutral patches)
+		patchesFit = patchesColor;
+		patchesFit.insert(patchesFit.end(), patchesFitNeutral.begin(), patchesFitNeutral.end());
 	}
 
 
@@ -238,6 +267,10 @@ namespace Capture3
 		patchesColor.clear();
 		patchesNeutral.clear();
 		patchesGain.clear();
+		patchesFit.clear();
+		patchesFitNeutral.clear();
+		patchesRamp.clear();
+		patchesBorder.clear();
 	}
 
 
@@ -333,6 +366,30 @@ namespace Capture3
 	const std::vector<ColorChartPatch *> &ColorChart::getPatchesGain() const
 	{
 		return patchesGain;
+	}
+
+
+	const std::vector<ColorChartPatch *> &ColorChart::getPatchesFit() const
+	{
+		return patchesFit;
+	}
+
+
+	const std::vector<ColorChartPatch *> &ColorChart::getPatchesFitNeutral() const
+	{
+		return patchesFitNeutral;
+	}
+
+
+	const std::vector<ColorChartPatch *> &ColorChart::getPatchesRamp() const
+	{
+		return patchesRamp;
+	}
+
+
+	const std::vector<ColorChartPatch *> &ColorChart::getPatchesBorder() const
+	{
+		return patchesBorder;
 	}
 
 

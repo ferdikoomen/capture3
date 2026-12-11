@@ -7,10 +7,12 @@ namespace Capture3
 	ProfileResultPanel::ProfileResultPanel() :
 		PanelComponent(),
 		tabs(),
+		colorCorrection(),
 		colorProfileGraph(),
 		colorProfileMatrix()
 	{
 		// Add items
+		tabs.addTab(&colorCorrection);
 		tabs.addTab(&colorProfileMatrix);
 		tabs.addTab(&colorProfileGraph);
 		addTabs(&tabs);
@@ -20,6 +22,12 @@ namespace Capture3
 	ProfileResultPanel::~ProfileResultPanel()
 	{
 		//
+	}
+
+
+	ColorCorrectionComponent &ProfileResultPanel::getColorCorrection()
+	{
+		return colorCorrection;
 	}
 
 

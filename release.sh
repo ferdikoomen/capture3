@@ -11,8 +11,8 @@ npm run build
 rm -rf build/release
 
 
-# Run CMake, with the default (Apple Clang) compiler
-cmake -S . -B build/release -G Ninja -D CMAKE_BUILD_TYPE=Release
+# Run CMake, with the default (Apple Clang) compiler and without the tests
+cmake -S . -B build/release -G Ninja -D CMAKE_BUILD_TYPE=Release -D BUILD_TESTING=OFF
 
 
 # Build the application and create a standalone app bundle

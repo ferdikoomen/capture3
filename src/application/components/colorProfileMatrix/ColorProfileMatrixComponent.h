@@ -36,6 +36,9 @@ namespace Capture3
 				const ColorChart *colorChartDetected
 			);
 
+			// Row-major 3x3, set as round(value * 100) clamped to the slider range, offsets reset to 0
+			void setMatrix(const double *matrix3x3);
+
 		private slots:
 
 			void onFieldChanged();

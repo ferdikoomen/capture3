@@ -52,6 +52,8 @@ namespace Capture3
 
 			const QPushButton &getButton() const;
 
+			const QPushButton &getButtonOpen() const;
+
 		private slots:
 
 			void cellClicked(const int row, const int col);
@@ -106,6 +108,7 @@ namespace Capture3
 			QPushButton buttonFocusFarPlus;
 			QPushButton buttonFocusFarPreview;
 			QPushButton button;
+			QPushButton buttonOpen;
 			QTimer timer;
 			int focus;
 			bool blocked;
